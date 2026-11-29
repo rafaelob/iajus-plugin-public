@@ -63,7 +63,7 @@ Leia o [fluxo de pesquisa com especialistas](skills/pesquisar-jurisprudencia/ref
 | Tool | Para quê |
 |---|---|
 | `pesquisar_decisoes` | decisões judiciais por `busca.modo`: `hibrida` (significado + texto, fusão RRF), `semantica`, `textual` (termos, frase exata), `expressao` (regex POSIX), `ontologia` (ramo OJBU) e `cnj` (número de processo, exato ou por componentes) |
-| `pesquisar_precedentes` | súmulas, súmulas vinculantes, temas, IRDR, IAC, OJ e precedentes normativos, por número ou matéria; canceladas saem marcadas |
+| `pesquisar_precedentes` | súmulas, súmulas vinculantes, temas, IRDR, IAC, OJ e precedentes normativos, por número ou matéria; canceladas saem marcadas quando comprovadas; sem prova, «status não confirmado» |
 | `ver_historico_juridico` | versões de redação e eventos de um precedente, pelo `id_documento` da pesquisa de precedentes |
 | `pesquisar_informativos` | informativos STF e STJ (conteúdo editorial), por texto, ramo, ano ou edição |
 | `pesquisar_normas` | legislação por `busca.modo`: híbrida, semântica, textual, expressão, ontologia, nome ou apelido (como CLT) e número |
@@ -237,19 +237,39 @@ A IAJUS conecta-se ao ChatGPT pelo conector MCP remoto no endpoint único
 `https://mcp.iajus.com.br/mcp`. Autorize a conexão com OAuth 2.1; as confirmações
 continuam sob controle do cliente e do usuário. O plugin não pré-aprova chamadas.
 
-### Alternativa manual no Claude Code: chave `ik_*` em vez de OAuth
+### Alternativa manual no Claude Code com chave de API
 
-Se preferir a chave estática à OAuth, desabilite este plugin e registre o servidor à
-parte, digitando a sua chave no comando (não há fallback automático: header presente
-e rejeitado falha a conexão, então use OU OAuth OU Bearer). Desabilitar o plugin tira
-também as seis skills e os oito subagentes: o servidor avulso entrega só as ferramentas.
+Se precisar de autenticação por chave de API, use uma configuração separada.
+Desative o plugin para evitar dois servidores com o mesmo propósito. A conexão
+avulsa disponibiliza as ferramentas MCP. As skills e os agentes vêm com o plugin.
 
-```text
-claude mcp add --transport http iajus https://mcp.iajus.com.br/mcp --header "Authorization: Bearer <sua chave ik_*>"
+Disponibilize `IAJUS_API_KEY` ao processo do Claude Code pelo seu gerenciador de
+segredos. Se cadastrou o servidor com o comando de instalação manual anterior,
+execute `claude mcp remove iajus --scope local` no mesmo projeto para retirar a
+entrada local antiga, que tem precedência sobre o arquivo do projeto.
+
+Na raiz do projeto, crie ou edite o `.mcp.json`. Se o arquivo já existir,
+adicione a entrada `iajus` a `mcpServers`. Mantenha no arquivo a referência à variável.
+
+```json
+{
+  "mcpServers": {
+    "iajus": {
+      "type": "http",
+      "url": "https://mcp.iajus.com.br/mcp",
+      "headers": {
+        "Authorization": "Bearer ${IAJUS_API_KEY}"
+      }
+    }
+  }
+}
 ```
 
-A chave é validada server-side (hash SHA-256); sem chave válida → `401`. **Nunca
-cole a chave em commits ou chat.**
+Abra o Claude Code nesse projeto. Se aparecer um pedido de aprovação, confirme
+o servidor `iajus`. O Claude Code resolve a variável ao carregar a configuração.
+O servidor responde `401` se rejeitar a chave. Para voltar ao OAuth, remova a
+entrada manual do `.mcp.json` e ative novamente a conexão do plugin.
+[Configuração de variáveis no Claude Code](https://code.claude.com/docs/en/mcp#environment-variable-expansion-in-mcpjson)
 
 ## Codex (mesmo MCP remoto)
 
@@ -290,9 +310,8 @@ Customizations, Installed MCP Servers, Authenticate. O login OAuth abre no naveg
 
 > **OAuth 2.1** (padrão, recomendado): Claude Code, Claude Desktop, claude.ai, Cowork,
 > ChatGPT (conector/Developer Mode), Codex, Antigravity 2.0 (Google), Cursor e Grok Bot.
-> **Bearer `ik_*`** (alternativa manual, fora deste plugin): Claude Code, pelo comando
-> descrito acima, com a chave digitada por você. A chave é validada server-side; nunca
-> trafega na URL nem em log. **Não cole a chave em commits ou chat.**
+> **Bearer `ik_*`** (alternativa manual, fora deste plugin): Claude Code com a entrada
+> no `.mcp.json` do projeto e `IAJUS_API_KEY` fornecida pelo gerenciador de segredos.
 
 ## Dados, privacidade e suporte
 
@@ -341,7 +360,7 @@ O assistente deve respeitar a autorização e os limites devolvidos pelo servido
 
 O acesso segue o plano da conta IAJUS: Gratuito, Essencial, Pro, Max, Equipe (3 a 12 pessoas) e Empresarial. Planos e valores: <https://iajus.com.br/planos>.
 
-- **Gratuito:** limite semanal de consultas e créditos (a cobertura e os limites atuais de cada plano estão na página de planos); não inclui o IAJUS Studio nem a pesquisa profunda.
+- **Gratuito:** inclui pesquisa assistida no IAJUS Studio dentro dos créditos disponíveis. Consultas e créditos têm saldos semanais separados. A pesquisa profunda está disponível a partir do Essencial.
 - **Raio-X e Bisturi:** em liberação gradual, com disponibilidade em até uma semana.
 - **Agentes Oráculos Jurídicos:** em breve.
 - **`plan_quota_exhausted`:** o limite semanal do plano foi atingido. O assistente explica o limite, informa a renovação quando o retorno a traz e indica a página de planos.
