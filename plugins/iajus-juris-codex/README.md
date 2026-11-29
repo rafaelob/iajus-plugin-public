@@ -134,7 +134,7 @@ As duas pesquisas seguem os limites semanais do plano da conta, compartilhados e
 
 O acesso segue o plano da conta IAJUS: Gratuito, Essencial, Pro, Max, Equipe (3 a 12 pessoas) e Empresarial. Planos e valores: <https://iajus.com.br/planos>.
 
-- **Gratuito:** limite semanal de consultas e créditos (a cobertura e os limites atuais de cada plano estão na página de planos); não inclui o IAJUS Studio nem a pesquisa profunda.
+- **Gratuito:** inclui pesquisa assistida no IAJUS Studio dentro dos créditos disponíveis. Consultas e créditos têm saldos semanais separados. A pesquisa profunda está disponível a partir do Essencial.
 - **Raio-X e Bisturi:** em liberação gradual, com disponibilidade em até uma semana.
 - **Agentes Oráculos Jurídicos:** em breve.
 - **`plan_quota_exhausted`:** o limite semanal do plano foi atingido. O assistente explica o limite, informa a renovação quando o retorno a traz e indica a página de planos.

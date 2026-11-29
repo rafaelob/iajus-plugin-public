@@ -1,6 +1,6 @@
 # IAJUS: jurisprudência e legislação brasileira no seu assistente de IA
 
-Este é o marketplace oficial do plugin **IAJUS**. Ele conecta o seu assistente (Claude Code, claude.ai, Cowork, Codex, ChatGPT, Cursor ou Grok Bot) à base da IAJUS: jurisprudência dos tribunais superiores e regionais, súmulas e teses firmadas, e legislação federal, estadual e municipal com vigência conferida. Tudo com fonte oficial e link estável em cada resposta: o plugin existe para o seu assistente **citar o que existe de verdade**, nunca inventar precedente.
+O plugin **IAJUS** conecta seu assistente à pesquisa de jurisprudência brasileira, precedentes e legislação federal, estadual e municipal. Os resultados incluem links para fontes oficiais quando disponíveis e indicam os limites do acervo. Confira o teor e a vigência na fonte antes de usar uma citação.
 
 > Este marketplace é exclusivo do **Brasil**. Procura jurisprudência e legislação de **Portugal**? É um marketplace separado: [github.com/rafaelob/iajus-plugin-public-pt](https://github.com/rafaelob/iajus-plugin-public-pt).
 
@@ -29,20 +29,22 @@ Para Portugal, o repositório correto é `https://github.com/rafaelob/iajus-plug
 
 ## O que você ganha
 
-- **Pesquisa de jurisprudência** em múltiplas modalidades (tese consolidada primeiro: súmulas, temas de repercussão geral e repetitivos; depois busca híbrida, semântica e por número CNJ), sempre com ementa e link oficial.
-- **Legislação com vigência**: texto vigente de leis federais, estaduais e municipais, cadeia de alterações artigo por artigo e verificação na fonte oficial.
+- **Pesquisa de jurisprudência:** encontre súmulas, temas de repercussão geral, repetitivos e decisões. Use busca híbrida, semântica ou por número CNJ conforme a consulta. Se faltar o trecho ou o link oficial, indique qual evidência falta e afirme apenas o que as fontes consultadas sustentam.
+- **Pesquisa de legislação:** consulte normas federais, estaduais e municipais e o histórico de alterações quando disponível. Confira datas e vigência na fonte oficial.
 - **Panorama do corpus**: quanto a base cobre por tribunal e a faixa de anos de cada acervo, servido do read-model com carimbo de atualização.
 - **Skills prontas** que ensinam o assistente o método de pesquisa jurídica e **subagentes especializados**: pesquisador, elaborador de tese, refutador de tese (advogado do diabo), precedentes vinculantes, dossiê de processo, especialista em legislação, memorialista e conferente de citações. Claude Code e Cowork carregam `agents/*.md` quando o plugin está instalado e carregado nessas superfícies; o chat do claude.ai ignora esses arquivos ([matriz oficial da Anthropic](https://claude.com/docs/plugins/platform-support), consultada em 2026-10-09).
 
 ## Instalar
 
-### ChatGPT e Codex (pela interface, em poucos cliques)
+### ChatGPT
 
-1. Abra o diretório de plugins na interface (área de apps e plugins).
-2. Procure por **IAJUS** e clique em adicionar.
-3. Faça login com a sua conta IAJUS quando a janela de autorização abrir.
+1. Abra o [app IAJUS no ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a876536e4bc81918b012c71f6887315) e adicione o plugin.
+2. Entre com sua conta IAJUS na janela de autorização.
+3. Em uma conversa, selecione `@IAJUS` e descreva o tema jurídico que deseja pesquisar.
 
-No Codex, este mesmo repositório também funciona como marketplace direto:
+### Codex
+
+Este repositório oferece o marketplace direto para o Codex:
 
 ```bash
 codex plugin marketplace add https://github.com/rafaelob/iajus-plugin-public
@@ -95,7 +97,7 @@ Crie a sua conta em [iajus.com.br](https://iajus.com.br). A autenticação padr�
 
 O acesso segue o plano da conta IAJUS: Gratuito, Essencial, Pro, Max, Equipe (3 a 12 pessoas) e Empresarial. Planos e valores: [iajus.com.br/planos](https://iajus.com.br/planos).
 
-- **Gratuito:** limite semanal de consultas e créditos (a cobertura e os limites atuais de cada plano estão na página de planos); não inclui o IAJUS Studio nem a pesquisa profunda.
+- **Gratuito:** inclui pesquisa assistida no IAJUS Studio dentro dos créditos disponíveis. Consultas e créditos têm saldos semanais separados. A pesquisa profunda está disponível a partir do Essencial.
 - **Raio-X e Bisturi:** em liberação gradual, com disponibilidade em até uma semana.
 - **Agentes Oráculos Jurídicos:** em breve.
 - Ao atingir o limite semanal (`plan_quota_exhausted`), o assistente explica o limite e a renovação e indica a página de planos. Para órgão fora do plano (`plan_court_not_included`), ele diz quais órgãos o Gratuito cobre e não apresenta a busca como cobertura dos demais.

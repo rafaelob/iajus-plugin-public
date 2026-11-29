@@ -5,6 +5,12 @@ Versões relevantes do plugin público `iajus-juris`. Formato baseado em
 [SemVer](https://semver.org/). O motor de busca e o corpus vivem no MCP remoto
 IAJUS - o plugin é o cliente fino.
 
+## [3.0.45] - 2026-11-26
+
+### Alterado
+
+- `pesquisar-jurisprudencia`: a tabela de identificadores do CARF passa a mandar o número do processo (NUP) e o número do acórdão como o usuário os escreveu, com ou sem a máscara, sem converter para CNJ. Quando o mesmo número existe em mais de um órgão, a skill apresenta cada um com o seu órgão e pergunta só qual é; o documento que apenas cita o número se apresenta como «documento que cita este número», nunca como o pedido. Duas formas que a busca já corrige (número dentro de uma frase e traço tipográfico) e uma que ela não lê (sigla do colegiado, «CSRF/01-05.123») entram na lista de formas. Nenhuma ferramenta, rota ou schema muda.
+
 ## [3.0.44] - 2026-11-24
 
 ### Documentação
