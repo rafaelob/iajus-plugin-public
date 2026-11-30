@@ -2,7 +2,7 @@
 
 Pesquise jurisprudência e legislação brasileiras, confira citações e consulte a cobertura do acervo com referências às fontes disponíveis.
 
-Plugin nativo do Google Antigravity, versão 3.0.29. Ele conecta ao servidor MCP remoto IAJUS do Brasil, em https://mcp.iajus.com.br/mcp, e exige uma conta IAJUS. Os resultados trazem a fonte, a data e o link oficial quando disponíveis.
+Plugin nativo do Google Antigravity, versão 3.0.44. Ele conecta ao servidor MCP remoto IAJUS do Brasil, em https://mcp.iajus.com.br/mcp, e exige uma conta IAJUS. Os resultados trazem a fonte, a data e o link oficial quando disponíveis.
 
 ## O que vem no pacote
 
@@ -12,8 +12,8 @@ Plugin nativo do Google Antigravity, versão 3.0.29. Ele conecta ao servidor MCP
   - `consultar-legislacao-estadual`: Consulta normas estaduais e municipais brasileiras quando a conexão IAJUS oferece a rota e os filtros territoriais correspondentes. Não presume disponibilidade ao vivo por UF ou município.
   - `consultar-legislacao`: Pesquisa, lê e confere normas brasileiras. Use para texto de lei, dispositivo, identificação normativa, vigência ou alterações; legislação estadual e municipal tem skill própria.
   - `corpus-status`: Consulta cobertura e atualização declaradas pelo read-model do corpus IAJUS, sempre preservando as_of, limites e estado da medição. Não estima nem extrapola contagens.
-  - `pesquisa-juridica-lex`: Solicita pesquisa jurídica integrada ao Lex (recurso beta, com limites por conta), com consulta, contexto e restrições preservados. Use somente quando a ferramenta Lex correspondente estiver realmente disponível.
-  - `pesquisar-jurisprudencia`: Pesquisa decisões, precedentes qualificados, informativos e relações jurídicas brasileiras no IAJUS. Use para acórdãos, número CNJ, súmulas, temas e teses de tribunais. Não use para pesquisar legislação.
+  - `pesquisa-juridica-lex`: Solicita pesquisa jurídica integrada ao Lex (limites semanais conforme o plano da conta), com consulta, contexto e restrições preservados. Use somente quando a ferramenta Lex correspondente estiver realmente disponível.
+  - `pesquisar-jurisprudencia`: Pesquisa decisões, precedentes qualificados, informativos e relações jurídicas brasileiras na IAJUS. Use para acórdãos, número CNJ, súmulas, temas e teses de tribunais. Não use para pesquisar legislação.
   - `verificar-citacoes`: Verifica uma a uma citações de decisões, precedentes e normas contra registros e fontes disponíveis. Use para checar existência, fidelidade e vigência; não use para pesquisar do zero.
 
 As skills usam somente as ferramentas que a conexão listar para a sua conta. Uma ferramenta ausente é informada como indisponível, nunca substituída por outra.
@@ -38,7 +38,8 @@ O plugin não traz credenciais. Quando o servidor conecta pela primeira vez, o A
 
 - Zero resultados, ou o fim da janela de uma busca, não provam que a decisão ou a norma não existe.
 - A cobertura do acervo é a que as ferramentas de cobertura declaram, com a data da medição.
-- A pesquisa Lex é um recurso beta com limite de uso por conta, somado entre os hosts conectados à mesma conta IAJUS; o saldo vem na resposta do servidor.
+- O plano Gratuito tem limite semanal de consultas e créditos (cobertura e limites atuais em https://iajus.com.br/planos) e não inclui o IAJUS Studio nem a pesquisa profunda.
+- A pesquisa Lex segue os limites semanais do plano da conta, somados entre os hosts conectados à mesma conta IAJUS; o saldo vem na resposta do servidor.
 - O plugin não protocola, não assina e não altera processos, e não pesquisa pessoas por dados privados.
 
 ## Suporte e políticas
@@ -48,4 +49,4 @@ O plugin não traz credenciais. Quando o servidor conecta pela primeira vez, o A
 - [Política de privacidade](https://iajus.com.br/privacidade)
 - [Termos de uso](https://iajus.com.br/termos)
 
-Os arquivos deste pacote seguem a licença Apache-2.0 (veja LICENSE e NOTICE). O servidor MCP IAJUS, suas APIs e o acervo jurídico não são licenciados por este pacote; o acesso segue os planos, a autenticação, os limites e os termos do IAJUS.
+Os arquivos deste pacote seguem a licença Apache-2.0 (veja LICENSE e NOTICE). O servidor MCP IAJUS, suas APIs e o acervo jurídico não são licenciados por este pacote; o acesso segue os planos, a autenticação, os limites e os termos da IAJUS.
