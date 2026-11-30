@@ -2,7 +2,7 @@
 
 O plugin **IAJUS** conecta seu assistente à pesquisa de jurisprudência brasileira, precedentes e legislação federal, estadual e municipal. Os resultados incluem links para fontes oficiais quando disponíveis e indicam os limites do acervo. Confira o teor e a vigência na fonte antes de usar uma citação.
 
-> Este marketplace é exclusivo do **Brasil**. Procura jurisprudência e legislação de **Portugal**? É um marketplace separado: [github.com/rafaelob/iajus-plugin-public-pt](https://github.com/rafaelob/iajus-plugin-public-pt).
+> Para pesquisar jurisprudência de **Portugal**, consulte o [marketplace do IAJUS PT](https://github.com/rafaelob/iajus-plugin-public-pt).
 
 ## Migração de quem instalou antes da separação
 
