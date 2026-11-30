@@ -1,6 +1,6 @@
 ---
 name: pesquisar-jurisprudencia
-description: Pesquisa decisões, precedentes qualificados, informativos e relações jurídicas brasileiras no IAJUS. Use para acórdãos, número CNJ, súmulas, temas e teses de tribunais. Não use para pesquisar legislação.
+description: Pesquisa decisões, precedentes qualificados, informativos e relações jurídicas brasileiras na IAJUS. Use para acórdãos, número CNJ, súmulas, temas e teses de tribunais. Não use para pesquisar legislação.
 ---
 
 # Pesquisar jurisprudência brasileira
@@ -41,7 +41,7 @@ Ranking, similaridade semântica e proximidade na ontologia ajudam a encontrar c
 Quando o usuário citar um número, a tabela abaixo diz a ferramenta e como passar cada forma. O CNJ incompleto tem regra própria, depois da tabela e da lista do que a busca não lê.
 
 <!-- registro_identificadores:inicio -->
-<!-- registro de identificadores, versão 3: gerado por scripts/ops/render_skill_identificadores.py --write; não editar à mão -->
+<!-- registro de identificadores, versão 5: gerado por scripts/ops/render_skill_identificadores.py --write; não editar à mão -->
 
 | Forma citada | Tribunais | Ferramenta | Como passar | Exemplos |
 |---|---|---|---|---|
@@ -49,16 +49,21 @@ Quando o usuário citar um número, a tabela abaixo diz a ferramenta e como pass
 | classe + número de registro (citação de STF, STJ e TSE) | STF, STJ, TSE | `pesquisar_decisoes` com `busca.modo` = `cnj` | `numero` como o advogado cita, com a sigla da classe antes do número. A UF final é opcional. Incidentes vêm na frente (TutPrv, AgInt, AgRgRD, AgRg, EDcl, EDv, AgRE, AgR, EAg, RCDESP, RCD, PetExe, Pet, QO, ED, ProAfR, PExt, PDist, PSusOr, ParExe, ImpExe, RtPaut, IUJur, IAC, EInf, EXC, DESIS, Acordo, OF, Embargos de decl, Emb. de decl, Emb de decl, Embargos, Emb., Emb, seguidos de nos, nas, no, na ou em) ou atrás do número (EDv, AgR, ED, MC, RG, QO, Ref). A rota alcança só STF, STJ e TSE. | «RE 1.003.433», «HC 111.840» |
 | número de registro sem classe | STF, STJ, TSE | `pesquisar_decisoes` com `busca.modo` = `cnj` | `numero` só com os dígitos, com o filtro `filtros.tribunal` obrigatório. Sem ele o mesmo número pode existir no STF, no STJ e no TSE. | «126292», «1.003.433» |
 | Acórdão N/AAAA do TCU | TCU | `pesquisar_decisoes` com `busca.modo` = `hibrida` | Na `consulta`, «Acórdão N/AAAA». A forma nua «N/AAAA» só vale com `filtros.tribunal` = `TCU` e nenhum outro tribunal. | «Acórdão 2622/2015», «Acórdão 1234/2019» |
+| número do PROCESSO do CARF (NUP, NNNNN.NNNNNN/AAAA-DD) | CARF | `pesquisar_decisoes` com `busca.modo` = `cnj` | `numero` inteiro, como o usuário o escreveu, com ou sem a máscara, e o filtro `filtros.tribunal` = `CARF` obrigatório (ou o órgão do caso: a máscara é a do processo federal em geral). Nunca converta para CNJ. Sem órgão pedido nem nomeado na frase, a busca procura nos órgãos cuja numeração admite a forma e cada registro vem com o seu órgão; com `numero_ambiguo` em `busca_motivos`, o número existe em mais de um órgão: apresente cada um com o seu órgão e pergunte só o órgão. O número completo tem 17 dígitos, ou 15 na forma antiga de ano com dois dígitos (NNNNN.NNNNNN/AA-DD); sem o par verificador ou sem um bloco é PARCIAL: tente uma vez e, se voltar vazio, diga qual número não casou e peça o número completo; nunca diga que o processo não existe. Só é o processo pedido o hit cujo `numero_processo` tem os mesmos dígitos; outro processo ou acórdão é «semelhante», e o documento que só cita o número é «documento que cita este número», nunca o pedido. | «10880.123456/2010-11», «10880123456201011» |
+| número do ACÓRDÃO do CARF (NNNN-NNN.NNN) | CARF | `pesquisar_decisoes` com `busca.modo` = `cnj` | `numero` do acórdão como o usuário o escreveu, com ou sem a máscara, e o filtro `filtros.tribunal` = `CARF` obrigatório: a busca o compara com o `numero_acordao`, nunca com o número do processo; numa máscara rara de 8 ou 9 dígitos («9202-09.123»), só com esse filtro, compara com os dois. Nunca converta para CNJ. Só é o acórdão pedido o hit cujo `numero_acordao` tem os mesmos dígitos; outro é «semelhante» e assim se apresenta. Sem hit igual, diga que o acórdão não foi localizado e peça o número do processo (NUP) ou o tema e o ano. | «9202-009.123», «1201-001.234» |
 
 Formas que a busca não lê como estão:
 
 - máscara CNJ truncada («0001234-56.2020»): não há chave indexada para um CNJ parcial; recusa e pede os 20 dígitos. Siga a regra do CNJ incompleto, logo depois deste bloco.
-- «no.» como abreviação de número («REsp no. 1.604.048»): A busca por número já corrige esta forma; chame com o texto como o usuário escreveu.
+- «no.» como abreviação de número («REsp no. 1.604.048»): A busca já corrige esta forma; chame com o texto como o usuário escreveu.
 - número seguido de palavras («REsp 1.604.048 dano moral»): texto depois da citação não é citação; a gramática é ancorada. Busque só a citação; o assunto vai numa busca à parte.
 - classe + número fora de STF, STJ e TSE («AC 2001.34.00.012345-0/DF»): a sigla não está na lista de classes. Peça ao usuário o CNJ de 20 dígitos.
-- número com UF e sem classe («1.604.048/RS»): A busca por número já corrige esta forma; chame com o texto como o usuário escreveu.
+- número com UF e sem classe («1.604.048/RS»): A busca já corrige esta forma; chame com o texto como o usuário escreveu.
 - ano com dois dígitos («acórdão 2622/15»): o ano tem de ter quatro dígitos. Peça ao usuário o ano com quatro dígitos.
 - número do processo no TCU (TC NNN.NNN/AAAA-D) («TC 012.345/2019-0»): só o número do acórdão é lido. Peça ao usuário o número do acórdão.
+- número do processo dentro de uma frase («processo 10880.123456/2010-11 do CARF»): A busca já corrige esta forma; chame com o texto como o usuário escreveu.
+- número do acórdão dentro de uma frase ou com traço tipográfico («acórdão 9101-006.123»): A busca já corrige esta forma, também com travessão no lugar do hífen; chame com o texto como o usuário escreveu.
+- número do acórdão do CARF com a sigla do colegiado («CSRF/01-05.123»): a máscara antiga AAAA/NN-NN.NNN traz letras, que o redutor não lê, e a grafia guardada não foi medida. Peça ao usuário o número do processo (NUP) ou o tema e o ano.
 
 Nunca monte nem invente a parte que falta: o que só o usuário sabe, peça a ele.
 <!-- registro_identificadores:fim -->
@@ -125,7 +130,7 @@ Leia notas, recusas e limites do retorno. Entrada recusada (entrada_invalida) te
 
 ## Outras intenções
 
-- Pesquisar tese qualificada: pesquisar_precedentes, por numero (do ato ou tema) ou consulta (matéria ou ramo, como trabalhista; não é texto livre), com filtros de tipo (súmula, SV, tema, IAC, IRDR, OJ, precedente normativo), tribunal, apenas_vinculantes e tipo_familia. Exemplo: `{"busca": {"numero": "7", "filtros": {"tribunal": "STJ", "tipo": "sumula"}}}`. Para texto livre, pesquise decisões. O limite é 10 e não há cursor. Canceladas ficam incluídas e marcadas por padrão (incluir_canceladas); a vinculatividade depende do registro.
+- Pesquisar tese qualificada: pesquisar_precedentes, por numero (ato ou tema) ou consulta (matéria ou ramo; texto livre vai a decisões), com filtros de tipo (súmula, SV, tema, IAC, IRDR, OJ, precedente normativo), tribunal, apenas_vinculantes e tipo_familia. Exemplo: `{"busca": {"numero": "7", "filtros": {"tribunal": "STJ", "tipo": "sumula"}}}`. Limite 10, sem cursor; inclui canceladas (incluir_canceladas); vinculatividade do registro. Status só com `status_confirmado: true`; falso ou ausente é «status não confirmado», a conferir no tribunal.
 - Pesquisar conteúdo editorial: pesquisar_informativos exige busca.tribunal (STF ou STJ) e aceita consulta e filtros de ramo, ano ou numero_informativo. O padrão é 20 notas, com limite de 1 a 50. Para continuar, repita o recorte e a quantidade com page_info.next_cursor em busca.cursor; pare na quantidade pedida. A janela recuperada cobre até três páginas, limitada a 50 notas, e seu fim não prova fim do acervo. Informativo não substitui o acórdão nem prova vinculatividade.
 - Ver versões de uma tese: ver_historico_juridico exige busca.id_documento (o entity_id devolvido por uma pesquisa de precedentes). Alterações de normas ficam em consultar_alteracoes_norma.
 - Explorar citações: explorar_relacoes_juridicas, com relacao.modo citacoes (id_documento ou filtros.referencia_normalizada; filtros de sentido, tipo de relação e profundidade de 1 a 3), citantes_dispositivo (quem cita uma norma ou artigo) ou dispositivos_citados (o que um documento cita), sempre com identificadores devolvidos pela busca. Não invente IDs nem converta uma relação em decisão de mérito.
@@ -135,3 +140,10 @@ Leia notas, recusas e limites do retorno. Entrada recusada (entrada_invalida) te
 - Apresentar síntese (opcional): a chamada a apresentar_sintese transmite o texto da análise ao serviço remoto IAJUS, mesmo sendo uma operação de apresentação. Use somente se a conexão expuser a ferramenta, o host suportar o painel e o usuário tiver autorizado explicitamente o envio desse texto à IAJUS. Se essa autorização ainda não existir, mostre o texto a enviar, explique o destino e peça autorização antes da chamada. Um pedido de pesquisa, verificação de citações ou abertura do painel não autoriza por si só essa transmissão. Sem autorização, ou se o usuário recusar, não chame apresentar_sintese e entregue a análise normalmente no chat. Quando autorizado, envie somente o texto aprovado (até 8.192 bytes UTF-8) e, se útil, até 20 entity_ids de decisões BR retornadas na pesquisa. Use o entity_id real; não use unit_id, consulta_id ou query_id e não peça ao usuário que digite IDs. O corpus valida os metadados e descarta IDs indisponíveis; referências localizadas não confirmam mérito nem citações. A tool não pesquisa, inicia Lex, chama modelo nem lê o histórico do host. O painel só auxilia a apresentação.
 
 Cite apenas registros, links, trechos e estados que o retorno realmente trouxer. Diferencie zero medido, erro, timeout, indisponibilidade e resultado parcial conforme os campos retornados. Consulte references/campos-e-trust.md para tratar campos de autoridade.
+
+## Planos e limites
+
+O acesso segue o plano da conta IAJUS. O plano Gratuito inclui pesquisa assistida no IAJUS Studio, dentro dos créditos disponíveis. A pesquisa profunda está disponível a partir do Essencial. Consulte os planos, a cobertura e os limites em https://iajus.com.br/planos. Raio-X, Bisturi e Agentes Oráculos Jurídicos estão em liberação gradual. Antes de indicar esses recursos, confira o acesso da conta.
+
+- `error.code` `plan_quota_exhausted`: o limite semanal do plano foi atingido. Explique que o limite é semanal, informe quando renova só se o retorno trouxer a data e ofereça o link dos planos. Não repita a chamada, nem por outra ferramenta ou outra chave.
+- `error.code` `plan_court_not_included`, ou um `notice` que liste órgãos excluídos: o plano da conta não alcança esses órgãos. Diga que a cobertura de cada plano está na página de planos e nomeie os órgãos excluídos que o retorno indicar. A busca não cobriu esses órgãos: nunca apresente o resultado como cobertura deles nem diga «não está no acervo» ou «sem decisões» sobre eles. Para ampliar o alcance, ofereça o link dos planos.
