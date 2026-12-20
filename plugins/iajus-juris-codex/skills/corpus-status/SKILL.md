@@ -1,7 +1,7 @@
 ---
 name: corpus-status
 description: Consulta cobertura e atualização declaradas pelo read-model do corpus IAJUS, sempre preservando as_of, limites e estado da medição. Não estima nem extrapola contagens.
-allowed-tools: mcp__iajus__consultar_cobertura_acervo, mcp__iajus__consultar_cobertura_legislacao, mcp__iajus__consultar_ontologia_ojbu, mcp__iajus__consultar_tipo_documental, mcp__iajus__consultar_orgaos_julgadores
+allowed-tools: mcp__iajus__consultar_cobertura_acervo, mcp__plugin_iajus-juris_iajus__consultar_cobertura_acervo, mcp__iajus__consultar_cobertura_legislacao, mcp__plugin_iajus-juris_iajus__consultar_cobertura_legislacao, mcp__iajus__consultar_ontologia_ojbu, mcp__plugin_iajus-juris_iajus__consultar_ontologia_ojbu, mcp__iajus__consultar_tipo_documental, mcp__plugin_iajus-juris_iajus__consultar_tipo_documental, mcp__iajus__consultar_orgaos_julgadores, mcp__plugin_iajus-juris_iajus__consultar_orgaos_julgadores
 ---
 
 # Estado do acervo IAJUS
@@ -23,4 +23,4 @@ Normalmente uma chamada resolve o panorama. Chamadas adicionais só para recorta
 
 ## Planos e limites
 
-O acesso segue o plano da conta IAJUS; planos e valores: https://iajus.com.br/planos. A cobertura do acervo não é a cobertura do plano: o plano da conta pode cobrir menos órgãos que o acervo, então não apresente a cobertura do acervo como o que a conta do usuário alcança. Se uma ferramenta retornar `error.code` `plan_quota_exhausted`, o limite semanal do plano foi atingido: explique que o limite é semanal, informe quando renova só se o retorno trouxer a data, ofereça o link dos planos e não repita a chamada.
+O acesso segue o plano da conta IAJUS; planos e valores: https://iajus.com.br/planos. A cobertura do acervo não é a cobertura do plano: o plano da conta pode cobrir menos órgãos que o acervo, então não apresente a cobertura do acervo como o que a conta do usuário alcança. Se uma ferramenta retornar o aviso `codigo` `plan_quota_exhausted`, acabaram os créditos de busca do plano da conta, que não são os créditos do Lex: repita ao usuário a mensagem do servidor, ofereça o link dos planos e não repita a mesma busca.

@@ -55,7 +55,7 @@ Ranking, similaridade semântica e proximidade na ontologia ajudam a encontrar c
 Quando o usuário citar um número, a tabela abaixo diz a ferramenta e como passar cada forma. O CNJ incompleto tem regra própria, depois da tabela e da lista do que a busca não lê.
 
 <!-- registro_identificadores:inicio -->
-<!-- registro de identificadores, versão 5: gerado por scripts/ops/render_skill_identificadores.py --write; não editar à mão -->
+<!-- registro de identificadores, versão 6: gerado por scripts/ops/render_skill_identificadores.py --write; não editar à mão -->
 
 | Forma citada | Tribunais | Ferramenta | Como passar | Exemplos |
 |---|---|---|---|---|
@@ -65,6 +65,7 @@ Quando o usuário citar um número, a tabela abaixo diz a ferramenta e como pass
 | Acórdão N/AAAA do TCU | TCU | `pesquisar_decisoes` com `busca.modo` = `hibrida` | Na `consulta`, «Acórdão N/AAAA». A forma nua «N/AAAA» só vale com `filtros.tribunal` = `TCU` e nenhum outro tribunal. | «Acórdão 2622/2015», «Acórdão 1234/2019» |
 | número do PROCESSO do CARF (NUP, NNNNN.NNNNNN/AAAA-DD) | CARF | `pesquisar_decisoes` com `busca.modo` = `cnj` | `numero` inteiro, como o usuário o escreveu, com ou sem a máscara, e o filtro `filtros.tribunal` = `CARF` obrigatório (ou o órgão do caso: a máscara é a do processo federal em geral). Nunca converta para CNJ. Sem órgão pedido nem nomeado na frase, a busca procura nos órgãos cuja numeração admite a forma e cada registro vem com o seu órgão; com `numero_ambiguo` em `busca_motivos`, o número existe em mais de um órgão: apresente cada um com o seu órgão e pergunte só o órgão. O número completo tem 17 dígitos, ou 15 na forma antiga de ano com dois dígitos (NNNNN.NNNNNN/AA-DD); sem o par verificador ou sem um bloco é PARCIAL: tente uma vez e, se voltar vazio, diga qual número não casou e peça o número completo; nunca diga que o processo não existe. Só é o processo pedido o hit cujo `numero_processo` tem os mesmos dígitos; outro processo ou acórdão é «semelhante», e o documento que só cita o número é «documento que cita este número», nunca o pedido. | «10880.123456/2010-11», «10880123456201011» |
 | número do ACÓRDÃO do CARF (NNNN-NNN.NNN) | CARF | `pesquisar_decisoes` com `busca.modo` = `cnj` | `numero` do acórdão como o usuário o escreveu, com ou sem a máscara, e o filtro `filtros.tribunal` = `CARF` obrigatório: a busca o compara com o `numero_acordao`, nunca com o número do processo; numa máscara rara de 8 ou 9 dígitos («9202-09.123»), só com esse filtro, compara com os dois. Nunca converta para CNJ. Só é o acórdão pedido o hit cujo `numero_acordao` tem os mesmos dígitos; outro é «semelhante» e assim se apresenta. Sem hit igual, diga que o acórdão não foi localizado e peça o número do processo (NUP) ou o tema e o ano. | «9202-009.123», «1201-001.234» |
+| «Acórdão [nº] N[/AAAA]», o número do próprio acórdão do tribunal pedido | o tribunal pedido | `pesquisar_decisoes` com `busca.modo` = `cnj` | `numero` como citado (`filtros.tribunal` se nomeado); `identificador_nao_indexado` não é falha: diga-o e peça o número do processo. | «Acórdão 898600», «Acórdão nº 898.600» |
 
 Formas que a busca não lê como estão:
 
@@ -73,11 +74,11 @@ Formas que a busca não lê como estão:
 - número seguido de palavras («REsp 1.604.048 dano moral»): texto depois da citação não é citação; a gramática é ancorada. Busque só a citação; o assunto vai numa busca à parte.
 - classe + número fora de STF, STJ e TSE («AC 2001.34.00.012345-0/DF»): a sigla não está na lista de classes. Peça ao usuário o CNJ de 20 dígitos.
 - número com UF e sem classe («1.604.048/RS»): A busca já corrige esta forma; chame com o texto como o usuário escreveu.
-- ano com dois dígitos («acórdão 2622/15»): o ano tem de ter quatro dígitos. Peça ao usuário o ano com quatro dígitos.
-- número do processo no TCU (TC NNN.NNN/AAAA-D) («TC 012.345/2019-0»): só o número do acórdão é lido. Peça ao usuário o número do acórdão.
+- ano com dois dígitos sem o tribunal («acórdão 2622/15»): sem o TCU no filtro ou no texto, «N/AA» é também a citação de tribunais de contas que escrevem o ano com dois dígitos, e o tribunal não é escolhido. Pergunte ao usuário o tribunal e busque com o filtro dele.
+- número do acórdão do TCU na grafia AC-NNNN-SS/AA-C («AC-1234-12/20-1»): a grafia própria do TCU com a sessão no meio e o colegiado em código não foi confirmada em fonte lida (UNVERIFIED); nenhum campo dela é lido. Peça ao usuário o número do acórdão como «Acórdão N/AAAA».
 - número do processo dentro de uma frase («processo 10880.123456/2010-11 do CARF»): A busca já corrige esta forma; chame com o texto como o usuário escreveu.
 - número do acórdão dentro de uma frase ou com traço tipográfico («acórdão 9101-006.123»): A busca já corrige esta forma, também com travessão no lugar do hífen; chame com o texto como o usuário escreveu.
-- número do acórdão do CARF com a sigla do colegiado («CSRF/01-05.123»): a máscara antiga AAAA/NN-NN.NNN traz letras, que o redutor não lê, e a grafia guardada não foi medida. Peça ao usuário o número do processo (NUP) ou o tema e o ano.
+- número do acórdão do CARF com a sigla do colegiado («CSRF/01-05.123»): o redutor da busca não lê letras, e a grafia guardada no acervo para a máscara antiga CSRF/TT-NN.NNN não foi medida (UNVERIFIED). Peça ao usuário o número do processo (NUP) ou o tema e o ano.
 
 Nunca monte nem invente a parte que falta: o que só o usuário sabe, peça a ele.
 <!-- registro_identificadores:fim -->
@@ -97,6 +98,8 @@ Leia error_code, busca_status (completa, parcial ou incompleta), busca_motivos, 
 | parcial com janela_limitada | Foi vista só uma janela. Continue com page_info.next_cursor ou refine o recorte; a lista não é o conjunto. |
 | incompleta, com falha_busca ou timeout | A busca não terminou. Repita uma vez com recorte mais estreito; se persistir, diga que a busca FALHOU. Nunca diga «não encontrado». |
 | completa com zero resultados | Zero medido neste recorte: diga «não está no acervo» e, se vier link_pesquisa_geral, ofereça-o como a pesquisa oficial do tribunal para conferir. no_result_reason como index_gap, embedding_gap, timeout_degraded, source_error ou unattributed_empty não autoriza essa frase. |
+
+As ferramentas desta skill não usam créditos do Lex. Se a busca direta não resolver a pergunta, ofereça ao usuário a pesquisa Lex (skill pesquisa-juridica-lex); não a inicie sem o pedido ou o aceite dele.
 
 ## Ler uma decisão
 
@@ -159,5 +162,5 @@ Cite apenas registros, links, trechos e estados que o retorno realmente trouxer.
 
 O acesso segue o plano da conta IAJUS. O plano Gratuito inclui pesquisa assistida no IAJUS Studio, dentro dos créditos disponíveis. A pesquisa profunda está disponível a partir do Essencial. Consulte os planos, a cobertura e os limites em https://iajus.com.br/planos. Raio-X, Bisturi e Agentes Oráculos Jurídicos estão em liberação gradual. Antes de indicar esses recursos, confira o acesso da conta.
 
-- `error.code` `plan_quota_exhausted`: o limite semanal do plano foi atingido. Explique que o limite é semanal, informe quando renova só se o retorno trouxer a data e ofereça o link dos planos. Não repita a chamada, nem por outra ferramenta ou outra chave.
-- `error.code` `plan_court_not_included`, ou um `notice` que liste órgãos excluídos: o plano da conta não alcança esses órgãos. Diga que a cobertura de cada plano está na página de planos e nomeie os órgãos excluídos que o retorno indicar. A busca não cobriu esses órgãos: nunca apresente o resultado como cobertura deles nem diga «não está no acervo» ou «sem decisões» sobre eles. Para ampliar o alcance, ofereça o link dos planos.
+- Aviso `codigo` `plan_quota_exhausted`: acabaram os créditos de busca do plano da conta, que não são os créditos do Lex. Repita ao usuário a mensagem do servidor e ofereça o link dos planos. Não repita a mesma busca, nem por outra ferramenta ou outra chave.
+- Aviso `codigo` `plan_court_not_included` (ou `plan_legislation_not_included`, para legislação), ou um `notice` que liste órgãos excluídos: o plano da conta não alcança essas fontes, o que não envolve os créditos do Lex. Repita ao usuário a mensagem do servidor e não repita a mesma busca. Diga que a cobertura de cada plano está na página de planos e nomeie os órgãos excluídos que o retorno indicar. A busca não cobriu esses órgãos: nunca apresente o resultado como cobertura deles nem diga «não está no acervo» ou «sem decisões» sobre eles. Para ampliar o alcance, ofereça o link dos planos.

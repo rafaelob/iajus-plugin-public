@@ -5,6 +5,14 @@ Versões relevantes do plugin público `iajus-juris`. Formato baseado em
 [SemVer](https://semver.org/). O motor de busca e o corpus vivem no MCP remoto
 IAJUS - o plugin é o cliente fino.
 
+## [3.0.63] - 2026-12-16
+
+### Alterado
+
+- `pesquisa-juridica-lex`: a descrição e a seção «Quando usar» dizem quando usar a pesquisa Lex, que usa os créditos do Lex, e quando usar as buscas diretas, que não os usam; `pesquisar-jurisprudencia` e `consultar-legislacao` dizem o mesmo em uma linha. A pesquisa comum que responde `em_execucao` é acompanhada com `consultar_tarefa_lex` e o `consulta_id` do aviso, sem nova pergunta nem chave nova; `cancelar_tarefa_lex` vale só para a profunda. O agente `pesquisador-juris` e o README seguem a mesma regra.
+- As skills de busca direta leem a recusa do plano como aviso com `codigo` (`plan_quota_exhausted`, `plan_court_not_included`, `plan_legislation_not_included`): créditos de busca do plano, não os créditos do Lex; repetem a mensagem do servidor e não repetem a mesma busca.
+- O que muda é a resposta do servidor: os desfechos previstos (créditos esgotados, fonte fora do plano, pesquisa ainda em execução) chegam como aviso tipado, com `codigo` e `isError` falso, em vez de erro. Nenhuma ferramenta ou rota muda.
+
 ## [3.0.45] - 2026-11-26
 
 ### Alterado

@@ -126,16 +126,15 @@ vez por superfície). O passo a passo completo está no README do plugin Claude 
 
 ## Pesquisa Lex
 
-A skill `pesquisa-juridica-lex` usa a pesquisa comum (`pesquisa_juridica_lex`) ou profunda (`pesquisa_profunda_lex`) apenas quando essas ferramentas estiverem expostas. Conserva contexto, restrições, IDs e a chave de repetição; `consultar_tarefa_lex` e `cancelar_tarefa_lex` acompanham a mesma tarefa profunda. O painel (`abrir_painel_iajus`) é opcional e não inicia pesquisa.
+A skill `pesquisa-juridica-lex` usa a pesquisa comum (`pesquisa_juridica_lex`) ou profunda (`pesquisa_profunda_lex`), a pesquisa mais robusta, quando o usuário pede pesquisa completa, parecer ou comparação, cita o Lex ou aceita a oferta, e apenas quando essas ferramentas estiverem expostas. Para achar uma decisão, um precedente ou uma norma, ler um documento ou conferir uma citação, as skills usam as ferramentas diretas do acervo. Conserva contexto, restrições, IDs e a chave de repetição; `consultar_tarefa_lex` acompanha a tarefa profunda ou a pesquisa comum que respondeu `em_execucao`; `cancelar_tarefa_lex`, só a profunda. O painel (`abrir_painel_iajus`) é opcional e não inicia pesquisa.
 
-As duas pesquisas seguem os limites semanais do plano da conta, compartilhados entre todos os assistentes e clientes conectados à mesma conta (o dia vira às 00:00 de America/Sao_Paulo; a semana, na segunda-feira às 00:00). Os limites podem mudar: vale o que o servidor devolve em `limites` (o estado do dia e da semana e quando renovam, sem números de limite ou de uso), quando o devolve; sem `limites`, a skill não estima a disponibilidade. Depois de uma recusa por limite a skill não repete a chamada: informa quando renova, se veio, e oferece as ferramentas de corpus, que não consomem esse limite.
+As duas pesquisas usam os créditos do Lex da conta, os mesmos em todos os assistentes e clientes conectados à mesma conta (os do dia renovam à meia-noite; os da semana, na segunda-feira à meia-noite, horário de Brasília). Vale o que o servidor devolve em `limites` (se há créditos no dia e na semana), quando o devolve; sem `limites`, a skill não estima a disponibilidade. Ao usuário, a skill fala só em créditos, sem números de uso, limite, saldo ou preço. Depois de uma recusa por créditos a skill não repete a chamada: repete a mensagem da recusa e oferece as ferramentas de corpus, que não usam créditos.
 
 ## Planos e limites
 
 O acesso segue o plano da conta IAJUS: Gratuito, Essencial, Pro, Max, Equipe (3 a 12 pessoas) e Empresarial. Planos e valores: <https://iajus.com.br/planos>.
 
 - **Gratuito:** inclui pesquisa assistida no IAJUS Studio dentro dos créditos disponíveis. Consultas e créditos têm saldos semanais separados. A pesquisa profunda está disponível a partir do Essencial.
-- **Raio-X e Bisturi:** em liberação gradual, com disponibilidade em até uma semana.
-- **Agentes Oráculos Jurídicos:** em breve.
+- **Raio-X, Bisturi e Agentes Oráculos Jurídicos** são recursos experimentais do IAJUS Studio. Consulte os planos elegíveis e confira na sua conta quais recursos já foram liberados.
 - **`plan_quota_exhausted`:** o limite semanal do plano foi atingido. O assistente explica o limite, informa a renovação quando o retorno a traz e indica a página de planos.
 - **`plan_court_not_included`** (ou um `notice` com órgãos excluídos): a busca não cobriu os órgãos fora do plano. O assistente diz quais órgãos o Gratuito cobre e não apresenta o resultado como cobertura dos demais.
