@@ -98,8 +98,7 @@ Crie a sua conta em [iajus.com.br](https://iajus.com.br). A autenticação padr�
 O acesso segue o plano da conta IAJUS: Gratuito, Essencial, Pro, Max, Equipe (3 a 12 pessoas) e Empresarial. Planos e valores: [iajus.com.br/planos](https://iajus.com.br/planos).
 
 - **Gratuito:** inclui pesquisa assistida no IAJUS Studio dentro dos créditos disponíveis. Consultas e créditos têm saldos semanais separados. A pesquisa profunda está disponível a partir do Essencial.
-- **Raio-X e Bisturi:** em liberação gradual, com disponibilidade em até uma semana.
-- **Agentes Oráculos Jurídicos:** em breve.
+- **Raio-X, Bisturi e Agentes Oráculos Jurídicos** são recursos experimentais do IAJUS Studio. Consulte os planos elegíveis e confira na sua conta quais recursos já foram liberados.
 - Ao atingir o limite semanal (`plan_quota_exhausted`), o assistente explica o limite e a renovação e indica a página de planos. Para órgão fora do plano (`plan_court_not_included`), ele diz quais órgãos o Gratuito cobre e não apresenta a busca como cobertura dos demais.
 
 ## Suporte

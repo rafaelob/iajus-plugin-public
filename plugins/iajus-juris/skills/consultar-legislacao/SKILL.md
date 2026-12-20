@@ -1,6 +1,6 @@
 ---
 name: consultar-legislacao
-description: Pesquisa, lê e confere normas brasileiras. Use para texto de lei, dispositivo, identificação normativa, vigência ou alterações; legislação estadual e municipal tem skill própria.
+description: Pesquisa, lê e confere normas brasileiras. Use para texto de lei, dispositivo, identificação normativa, vigência, alterações ou tramitação de projeto na Câmara; legislação estadual e municipal tem skill própria.
 ---
 
 # Consultar legislação brasileira
@@ -20,6 +20,7 @@ Escolha a rota pela intenção, usando-a somente se estiver listada:
 - pesquisar_artigos localiza dispositivos legais, não artigos acadêmicos: busca com consulta opcional e filtros norma (norma_id, como LEI_13709_2018), tipo_unidade, ojbu_l1 e visao_normativa. Devolve até 200 resultados, sem cursor. Use o identificador retornado ao ler um dispositivo.
 - ler_documento recebe leitura. Para texto normativo use modo texto_norma (numero e filtros tipo e ano, obrigatórios); para um dispositivo específico use modo dispositivo com id_dispositivo (o node_id retornado por uma busca).
 - Fonte oficial (identificar uma norma antes de lê-la com ler_documento, alterações, inventário de um ano): localizar_norma_fonte_oficial, consultar_alteracoes_norma e enumerar_normas_federais, uma ferramenta por operação, descritas na seção «Fonte oficial: uma ferramenta por operação».
+- Tramitação de um projeto (projeto de lei, PEC, medida provisória e semelhantes) na Câmara dos Deputados: consultar_tramitacao_proposicao, descrita na seção «Tramitação de proposições».
 - explorar_relacoes_juridicas consulta o grafo de uma norma federal pelo modo grafo_norma e, pelos modos citantes_dispositivo e dispositivos_citados, quem cita um artigo e o que um documento cita; use identificadores devolvidos pela pesquisa.
 - consultar_tipo_documental indica a família e sugestões de ramo de um tipo normativo (como LEI) pelo tipo, número e ano (numero e ano opcionais; ano exige numero).
 
@@ -66,6 +67,17 @@ A fonte oficial é aberta e pode estar indisponível ou responder em parte. Leia
 - Lista (busca temática ou enumeração): é o que a fonte devolveu até o limite, sem cursor; não é o conjunto de todas as normas.
 - Alterações: a falta de eventos não prova que a norma nunca foi alterada nem que a redação é a vigente.
 
+As ferramentas desta skill não usam créditos do Lex. Se a consulta direta não resolver a pergunta, ofereça ao usuário a pesquisa Lex (skill pesquisa-juridica-lex); não a inicie sem o pedido ou o aceite dele.
+
+## Tramitação de proposições
+
+Quando o usuário perguntar por um projeto (situação atual, andamento, autores, ementa), use consultar_tramitacao_proposicao: ela lê uma proposição da Câmara dos Deputados na fonte oficial aberta e devolve identificação, autores, ementa, situação atual com data, links oficiais e os eventos da tramitação, do mais recente ao mais antigo, em páginas por cursor. Não grava nada.
+
+- Informe id_proposicao (como camara:prop:<n>, devolvido por consulta anterior) ou casa, tipo, numero e ano (como camara, PL, número e ano do projeto); nunca os dois. O tamanho da página segue o esquema listado da ferramenta. Para continuar, repita os mesmos argumentos com page_info.next_cursor em cursor.
+- Só a Câmara é coberta nesta fase. Para o Senado ou outra casa, a ferramenta responde fora_de_cobertura: relate isso como limite de cobertura, nunca como zero nem como ausência do projeto.
+- Zero resultado ou o fim da lista de eventos não prova que a proposição ou a tramitação não existe; falha ou resultado parcial também não. Relate o limite ocorrido.
+- Cite a situação e os eventos com a data e os links oficiais devolvidos; sem link retornado, não o invente. A tramitação não é texto vigente de norma: se o projeto virou lei, identifique a norma com localizar_norma_fonte_oficial.
+
 ## Norma canônica antes da jurisprudência
 
 Em pergunta de direitos, deveres ou regime, busque primeiro a norma canônica pelo número, antes de jurisprudência ou doutrina: pesquisar_normas com busca.modo numero (numero, filtros tipo e ano, e esfera quando conhecida), depois pesquisar_artigos e ler_documento para os dispositivos pertinentes. O lookup por número não depende de ranking; uma busca temática aberta pode não trazer a norma canônica no topo, e nome ou apelido pode não resolver.
@@ -86,4 +98,4 @@ Para mudanças por dispositivo, abra references/grafo-alteracoes.md. Para legisl
 
 ## Planos e limites
 
-O acesso segue o plano da conta IAJUS; planos e valores: https://iajus.com.br/planos. Se uma ferramenta retornar `error.code` `plan_quota_exhausted`, o limite semanal do plano foi atingido: explique que o limite é semanal, informe quando renova só se o retorno trouxer a data, ofereça o link dos planos e não repita a chamada.
+O acesso segue o plano da conta IAJUS; planos e valores: https://iajus.com.br/planos. Se uma ferramenta retornar o aviso `codigo` `plan_quota_exhausted`, acabaram os créditos de busca do plano da conta, que não são os créditos do Lex: repita ao usuário a mensagem do servidor, ofereça o link dos planos e não repita a mesma busca.

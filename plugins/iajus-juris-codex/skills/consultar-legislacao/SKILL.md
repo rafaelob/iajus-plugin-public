@@ -1,7 +1,7 @@
 ---
 name: consultar-legislacao
 description: Pesquisa, lê e confere normas brasileiras. Use para texto de lei, dispositivo, identificação normativa, vigência ou alterações; legislação estadual e municipal tem skill própria.
-allowed-tools: mcp__iajus__pesquisar_normas, mcp__iajus__pesquisar_artigos, mcp__iajus__ler_documento, mcp__iajus__localizar_norma_fonte_oficial, mcp__iajus__consultar_alteracoes_norma, mcp__iajus__enumerar_normas_federais, mcp__iajus__explorar_relacoes_juridicas, mcp__iajus__consultar_tipo_documental
+allowed-tools: mcp__iajus__pesquisar_normas, mcp__plugin_iajus-juris_iajus__pesquisar_normas, mcp__iajus__pesquisar_artigos, mcp__plugin_iajus-juris_iajus__pesquisar_artigos, mcp__iajus__ler_documento, mcp__plugin_iajus-juris_iajus__ler_documento, mcp__iajus__localizar_norma_fonte_oficial, mcp__plugin_iajus-juris_iajus__localizar_norma_fonte_oficial, mcp__iajus__consultar_alteracoes_norma, mcp__plugin_iajus-juris_iajus__consultar_alteracoes_norma, mcp__iajus__enumerar_normas_federais, mcp__plugin_iajus-juris_iajus__enumerar_normas_federais, mcp__iajus__explorar_relacoes_juridicas, mcp__plugin_iajus-juris_iajus__explorar_relacoes_juridicas, mcp__iajus__consultar_tipo_documental, mcp__plugin_iajus-juris_iajus__consultar_tipo_documental
 ---
 
 # Consultar legislação brasileira
@@ -60,9 +60,11 @@ Cada operação da fonte oficial é uma ferramenta própria, com campos planos. 
 A fonte oficial é aberta e pode estar indisponível ou responder em parte. Leia status, falha, parcialidade e zero medido do retorno antes de responder:
 
 - Entrada recusada (entrada_invalida): falta um campo ou há combinação não aceita, como esfera estadual sem uf, esfera municipal com uf ou limite com identidade exata. A mensagem é sempre «Confira os campos e os limites da consulta.» e não nomeia o campo: não corrija por palpite; reconfira os campos obrigatórios e os limites da operação no schema listado e repita. Não é falha da fonte nem prova de que a norma não existe. O que só o usuário sabe (tipo, número, ano), peça a ele.
-- Vazio: diga apenas o zero medido que o retorno declara, neste recorte. Falha, timeout, indisponibilidade ou resultado parcial não sustentam «a norma não existe»; informe o limite ocorrido.
+- Vazio: diga apenas o zero medido que o retorno declara, neste recorte; o zero não é falha e não prova que a norma não exista. Falha, timeout, indisponibilidade ou resultado parcial não sustentam «a norma não existe»; informe o limite ocorrido.
 - Lista (busca temática ou enumeração): é o que a fonte devolveu até o limite, sem cursor; não é o conjunto de todas as normas.
 - Alterações: a falta de eventos não prova que a norma nunca foi alterada nem que a redação é a vigente.
+
+As ferramentas desta skill não usam créditos do Lex. Se a consulta direta não resolver a pergunta, ofereça ao usuário a pesquisa Lex (skill pesquisa-juridica-lex); não a inicie sem o pedido ou o aceite dele.
 
 ## Norma canônica antes da jurisprudência
 
@@ -84,4 +86,4 @@ Para mudanças por dispositivo, abra references/grafo-alteracoes.md. Para legisl
 
 ## Planos e limites
 
-O acesso segue o plano da conta IAJUS; planos e valores: https://iajus.com.br/planos. Se uma ferramenta retornar `error.code` `plan_quota_exhausted`, o limite semanal do plano foi atingido: explique que o limite é semanal, informe quando renova só se o retorno trouxer a data, ofereça o link dos planos e não repita a chamada.
+O acesso segue o plano da conta IAJUS; planos e valores: https://iajus.com.br/planos. Se uma ferramenta retornar o aviso `codigo` `plan_quota_exhausted`, acabaram os créditos de busca do plano da conta, que não são os créditos do Lex: repita ao usuário a mensagem do servidor, ofereça o link dos planos e não repita a mesma busca.

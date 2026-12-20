@@ -38,7 +38,7 @@ municipal**.
 | `skills/consultar-legislacao-estadual/` | como consultar legislação **estadual e municipal** e localizar a fonte oficial quando disponível (UF [+ município] + tipo + número + ano) |
 | `skills/corpus-status/` | o que a base declara AGORA (`consultar_cobertura_acervo` e `consultar_cobertura_legislacao`): por família, tribunal, precedentes e legislação, com `as_of`, limites e estado da medição |
 | `skills/verificar-citacoes/` | confere as citações de um texto (petição, parecer, memorial) contra a fonte oficial: existência, fidelidade e **vigência**, com veredito por citação (CONFIRMADA / DESATUALIZADA / NÃO LOCALIZADA) - o antídoto da alucinação de citação |
-| `skills/pesquisa-juridica-lex/` | a pesquisa Lex: `pesquisa_juridica_lex` e `pesquisa_profunda_lex`, com `consultar_tarefa_lex` e `cancelar_tarefa_lex` para acompanhar a profunda, e os limites semanais do plano da conta |
+| `skills/pesquisa-juridica-lex/` | a pesquisa Lex: `pesquisa_juridica_lex` e `pesquisa_profunda_lex`, com `consultar_tarefa_lex` para acompanhar a profunda ou a comum que respondeu `em_execucao`, `cancelar_tarefa_lex` para interromper a profunda, e os créditos do Lex da conta |
 | `agents/` (8 subagentes) | `pesquisador-juris`, `elaborador-tese`, `refutador-tese`, `precedentes-vinculantes`, `processo-juris`, `legislacao-juris`, `memorialista-juris`, `conferente-citacoes`. No Claude Code, cada um se chama `iajus-juris:<nome>`. Claude Code e Cowork carregam `agents/*.md`; o chat do claude.ai usa as skills diretamente ([documentação da Anthropic](https://support.claude.com/en/articles/13837440-use-plugins-in-claude), consultada em 2026-10-14). Os especialistas têm somente `Skill` e `Read`: analisam fontes e solicitam consultas à conversa principal, que usa o MCP conectado. Nenhum agente depende do nome que o host dá ao servidor, recebe Bash ou escreve em disco |
 | `.mcp.json` | servidor `iajus` (streamable-HTTP) autenticado por **OAuth 2.1** (`oauth.scopes` = `openid email offline_access`) |
 
@@ -79,7 +79,7 @@ Leia o [fluxo de pesquisa com especialistas](skills/pesquisar-jurisprudencia/ref
 | `localizar_norma_fonte_oficial` | localiza uma norma na fonte oficial (Senado, Planalto e portais), por tema federal ou pela identidade exata |
 | `consultar_alteracoes_norma` | alterações registradas de uma norma federal |
 | `enumerar_normas_federais` | normas federais de um tipo e ano, como a fonte as devolve |
-| `pesquisa_juridica_lex`, `pesquisa_profunda_lex` | pesquisa Lex, comum e profunda; a profunda devolve um `consulta_id` acompanhado por `consultar_tarefa_lex` e interrompido por `cancelar_tarefa_lex` |
+| `pesquisa_juridica_lex`, `pesquisa_profunda_lex` | pesquisa Lex, comum e profunda; a profunda devolve um `consulta_id` acompanhado por `consultar_tarefa_lex` e interrompido por `cancelar_tarefa_lex`; a comum que responde `em_execucao` também é acompanhada por `consultar_tarefa_lex` |
 | `listar_conversas_lex`, `consultar_conversa_lex` | histórico das conversas Lex da conta IAJUS, para retomar uma conversa |
 | `abrir_painel_iajus` | painel opcional; não inicia pesquisa |
 | `apresentar_sintese` | apresenta uma síntese já concluída quando o host oferece o painel; exige autorização explícita do usuário para enviar o texto; não pesquisa nem valida citações |
@@ -114,9 +114,9 @@ ferramenta:
 - **Login ou OAuth (erro 401):** a sessão OAuth está ausente ou expirou. No Claude Code, rode
   `/mcp`, escolha `iajus` e autentique de novo; no claude.ai e no Cowork, reconecte o conector
   `iajus` na aba **Connectors** do plugin. Use a mesma conta da aplicação IAJUS.
-- **Limite de uso (`quota_esgotada`):** a pesquisa Lex segue os limites semanais do plano da conta, descritos
-  em "Pesquisa Lex" abaixo. Não repita a chamada: o retorno traz `limites` com o estado de cada
-  janela e a renovação, e as ferramentas de corpus (decisões, precedentes, normas) não consomem esse limite.
+- **Créditos do Lex esgotados (`quota_esgotada`):** a pesquisa Lex usa os créditos do Lex da conta, descritos
+  em "Pesquisa Lex" abaixo. Não repita a chamada: repita ao usuário a mensagem da recusa, sem números, e
+  as ferramentas de corpus (decisões, precedentes, normas) não usam créditos.
 - **Limite do plano (`plan_quota_exhausted`) ou órgão fora do plano (`plan_court_not_included`):**
   veja "Planos e limites" abaixo.
 - **Zero resultados:** um zero não prova que a decisão ou a norma não existe. O acervo é vivo e
@@ -239,37 +239,33 @@ continuam sob controle do cliente e do usuário. O plugin não pré-aprova chama
 
 ### Alternativa manual no Claude Code com chave de API
 
-Se precisar de autenticação por chave de API, use uma configuração separada.
-Desative o plugin para evitar dois servidores com o mesmo propósito. A conexão
-avulsa disponibiliza as ferramentas MCP. As skills e os agentes vêm com o plugin.
+O plugin usa OAuth 2.1 por padrão. O login pelo navegador dispensa chave de API.
 
-Disponibilize `IAJUS_API_KEY` ao processo do Claude Code pelo seu gerenciador de
-segredos. Se cadastrou o servidor com o comando de instalação manual anterior,
-execute `claude mcp remove iajus --scope local` no mesmo projeto para retirar a
-entrada local antiga, que tem precedência sobre o arquivo do projeto.
+Para usar uma chave sem colocá-la em um comando, use o campo de credencial do
+conector personalizado do Claude. Informe `https://mcp.iajus.com.br/mcp` e
+selecione `Authorization: Bearer`. Em uma organização, o conector pode compartilhar
+a mesma credencial entre os usuários autorizados. [Conectores personalizados do Claude](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
 
-Na raiz do projeto, crie ou edite o `.mcp.json`. Se o arquivo já existir,
-adicione a entrada `iajus` a `mcpServers`. Mantenha no arquivo a referência à variável.
+O Claude Code pode carregar o conector quando está autenticado na mesma conta
+claude.ai. Em `/mcp`, mantenha ativa apenas a conexão escolhida. Se usar a
+conexão avulsa, confira as regras de confirmação das ferramentas nela.
+[Conectores do claude.ai no Claude Code](https://code.claude.com/docs/en/mcp#use-mcp-servers-from-claudeai)
 
-```json
-{
-  "mcpServers": {
-    "iajus": {
-      "type": "http",
-      "url": "https://mcp.iajus.com.br/mcp",
-      "headers": {
-        "Authorization": "Bearer ${IAJUS_API_KEY}"
-      }
-    }
-  }
-}
+Se optar pelo cadastro no terminal, substitua o texto de exemplo pela sua chave.
+A chave digitada pode ficar no histórico do shell e na configuração local do
+cliente. Para manter a chave fora do terminal, use OAuth ou o campo de credencial
+do conector.
+
+Se já cadastrou `iajus` no escopo local, remova a entrada anterior no mesmo
+projeto com `claude mcp remove iajus --scope local`. Se usava a configuração
+anterior no `.mcp.json` do projeto, remova apenas a entrada `iajus` desse arquivo.
+
+```bash
+claude mcp add --transport http iajus https://mcp.iajus.com.br/mcp --header "Authorization: Bearer <sua chave IAJUS>"
 ```
 
-Abra o Claude Code nesse projeto. Se aparecer um pedido de aprovação, confirme
-o servidor `iajus`. O Claude Code resolve a variável ao carregar a configuração.
 O servidor responde `401` se rejeitar a chave. Para voltar ao OAuth, remova a
-entrada manual do `.mcp.json` e ative novamente a conexão do plugin.
-[Configuração de variáveis no Claude Code](https://code.claude.com/docs/en/mcp#environment-variable-expansion-in-mcpjson)
+entrada manual e ative novamente a conexão do plugin.
 
 ## Codex (mesmo MCP remoto)
 
@@ -310,8 +306,8 @@ Customizations, Installed MCP Servers, Authenticate. O login OAuth abre no naveg
 
 > **OAuth 2.1** (padrão, recomendado): Claude Code, Claude Desktop, claude.ai, Cowork,
 > ChatGPT (conector/Developer Mode), Codex, Antigravity 2.0 (Google), Cursor e Grok Bot.
-> **Bearer `ik_*`** (alternativa manual, fora deste plugin): Claude Code com a entrada
-> no `.mcp.json` do projeto e `IAJUS_API_KEY` fornecida pelo gerenciador de segredos.
+> **Bearer `ik_*`** (alternativa manual): conexão avulsa pelo conector do Claude
+> ou pelo cadastro de um servidor no Claude Code.
 
 ## Dados, privacidade e suporte
 
@@ -348,11 +344,11 @@ Customizations, Installed MCP Servers, Authenticate. O login OAuth abre no naveg
 
 ## Pesquisa Lex
 
-A skill `pesquisa-juridica-lex` usa a pesquisa comum (`pesquisa_juridica_lex`) ou profunda (`pesquisa_profunda_lex`) apenas quando essas ferramentas estiverem expostas. Conserva contexto, restrições, IDs e a chave de repetição; `consultar_tarefa_lex` e `cancelar_tarefa_lex` acompanham a mesma tarefa profunda. O painel (`abrir_painel_iajus`) é opcional e não inicia pesquisa.
+A skill `pesquisa-juridica-lex` usa a pesquisa comum (`pesquisa_juridica_lex`) ou profunda (`pesquisa_profunda_lex`) apenas quando essas ferramentas estiverem expostas. Conserva contexto, restrições, IDs e a chave de repetição; `consultar_tarefa_lex` acompanha a tarefa profunda ou a pesquisa comum que respondeu `em_execucao`; `cancelar_tarefa_lex`, só a profunda. O painel (`abrir_painel_iajus`) é opcional e não inicia pesquisa.
 
 ### Regra comercial e resposta do servidor
 
-A pesquisa assistida do Lex Agentis usa **1 crédito** e a pesquisa profunda usa **2 créditos**, inclusive pelo MCP ou plugin, como no IAJUS Studio. Esses recursos usam o saldo de créditos, **não** o saldo de consultas das buscas diretas ao acervo. Para assinaturas elegíveis com o cupom **IAJUSLEX**, os primeiros sete dias são ilimitados dentro das funcionalidades do plano; depois, aplicam-se os limites normais, sem débito retroativo do uso isento. O benefício não abrange todos os assinantes nem reinicia a cada renovação.
+A pesquisa assistida e a pesquisa profunda do Lex Agentis usam os créditos do Lex da conta, inclusive pelo MCP ou plugin, como no IAJUS Studio. Esses recursos usam os créditos, **não** o saldo de consultas das buscas diretas ao acervo.
 
 O assistente deve respeitar a autorização e os limites devolvidos pelo servidor, sem estimar disponibilidade quando não há informação. Depois de uma recusa por limite, não repete a chamada: informa a renovação quando fornecida e pode oferecer buscas diretas ao acervo, sujeitas ao saldo de consultas e aos direitos do plano. Não as apresenta como gratuitas ou ilimitadas. Preserva a mesma chave ao retomar uma operação, sem iniciar nova pesquisa por engano.
 
@@ -361,7 +357,6 @@ O assistente deve respeitar a autorização e os limites devolvidos pelo servido
 O acesso segue o plano da conta IAJUS: Gratuito, Essencial, Pro, Max, Equipe (3 a 12 pessoas) e Empresarial. Planos e valores: <https://iajus.com.br/planos>.
 
 - **Gratuito:** inclui pesquisa assistida no IAJUS Studio dentro dos créditos disponíveis. Consultas e créditos têm saldos semanais separados. A pesquisa profunda está disponível a partir do Essencial.
-- **Raio-X e Bisturi:** em liberação gradual, com disponibilidade em até uma semana.
-- **Agentes Oráculos Jurídicos:** em breve.
+- **Raio-X, Bisturi e Agentes Oráculos Jurídicos** são recursos experimentais do IAJUS Studio. Consulte os planos elegíveis e confira na sua conta quais recursos já foram liberados.
 - **`plan_quota_exhausted`:** o limite semanal do plano foi atingido. O assistente explica o limite, informa a renovação quando o retorno a traz e indica a página de planos.
 - **`plan_court_not_included`** (ou um `notice` com órgãos excluídos): a busca não cobriu os órgãos fora do plano. O assistente diz quais órgãos o Gratuito cobre e não apresenta o resultado como cobertura dos demais.

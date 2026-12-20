@@ -1,7 +1,7 @@
 ---
 name: verificar-citacoes
 description: Verifica uma a uma citações de decisões, precedentes e normas contra registros e fontes disponíveis. Use para checar existência, fidelidade e vigência; não use para pesquisar do zero.
-allowed-tools: mcp__iajus__pesquisar_decisoes, mcp__iajus__pesquisar_precedentes, mcp__iajus__pesquisar_informativos, mcp__iajus__ver_historico_juridico, mcp__iajus__explorar_relacoes_juridicas, mcp__iajus__pesquisar_normas, mcp__iajus__pesquisar_artigos, mcp__iajus__localizar_norma_fonte_oficial, mcp__iajus__consultar_alteracoes_norma, mcp__iajus__ler_documento
+allowed-tools: mcp__iajus__pesquisar_decisoes, mcp__plugin_iajus-juris_iajus__pesquisar_decisoes, mcp__iajus__pesquisar_precedentes, mcp__plugin_iajus-juris_iajus__pesquisar_precedentes, mcp__iajus__pesquisar_informativos, mcp__plugin_iajus-juris_iajus__pesquisar_informativos, mcp__iajus__ver_historico_juridico, mcp__plugin_iajus-juris_iajus__ver_historico_juridico, mcp__iajus__explorar_relacoes_juridicas, mcp__plugin_iajus-juris_iajus__explorar_relacoes_juridicas, mcp__iajus__pesquisar_normas, mcp__plugin_iajus-juris_iajus__pesquisar_normas, mcp__iajus__pesquisar_artigos, mcp__plugin_iajus-juris_iajus__pesquisar_artigos, mcp__iajus__localizar_norma_fonte_oficial, mcp__plugin_iajus-juris_iajus__localizar_norma_fonte_oficial, mcp__iajus__consultar_alteracoes_norma, mcp__plugin_iajus-juris_iajus__consultar_alteracoes_norma, mcp__iajus__ler_documento, mcp__plugin_iajus-juris_iajus__ler_documento
 ---
 
 # Verificar citações jurídicas
@@ -54,5 +54,5 @@ consulta (até 500 caracteres, sem diferença de acento, caixa ou espaço, mas a
 
 O acesso segue o plano da conta IAJUS; planos e valores: https://iajus.com.br/planos. A cobertura de cada plano está nessa página.
 
-- `error.code` `plan_quota_exhausted`: o limite semanal do plano foi atingido. Explique que o limite é semanal, informe quando renova só se o retorno trouxer a data, ofereça o link dos planos e não repita a chamada. As citações ainda não conferidas ficam NÃO VERIFICÁVEL.
-- `error.code` `plan_court_not_included`, ou um `notice` que liste órgãos excluídos: a citação de um órgão fora do plano fica NÃO VERIFICÁVEL, nunca inexistente. Diga que a cobertura de cada plano está na página de planos, nomeie os órgãos excluídos que o retorno indicar e não apresente a conferência como cobertura deles.
+- Aviso `codigo` `plan_quota_exhausted`: acabaram os créditos de busca do plano da conta, que não são os créditos do Lex. Repita ao usuário a mensagem do servidor, ofereça o link dos planos e não repita a mesma busca. As citações ainda não conferidas ficam NÃO VERIFICÁVEL.
+- Aviso `codigo` `plan_court_not_included` (ou `plan_legislation_not_included`, para legislação), ou um `notice` que liste órgãos excluídos: o plano da conta não alcança essas fontes, o que não envolve os créditos do Lex. Repita ao usuário a mensagem do servidor e não repita a mesma busca. A citação de um órgão fora do plano fica NÃO VERIFICÁVEL, nunca inexistente. Diga que a cobertura de cada plano está na página de planos, nomeie os órgãos excluídos que o retorno indicar e não apresente a conferência como cobertura deles.
