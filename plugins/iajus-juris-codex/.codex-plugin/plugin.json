@@ -1,7 +1,7 @@
 {
   "name": "iajus-juris",
-  "version": "3.0.54",
-  "description": "Pesquisa jurídica brasileira pelo MCP remoto IAJUS em https://mcp.iajus.com.br/mcp: jurisprudência, precedentes qualificados e legislação federal, estadual e municipal, com busca de decisões por seis modalidades, leitura de normas e decisões e seis skills. Acesso e pesquisa Lex conforme o plano da conta; o Gratuito tem limite semanal de consultas e créditos. Cobertura e limites: página de planos. Citações apontam para fontes oficiais quando disponíveis. Autenticação OAuth 2.1.",
+  "version": "3.0.59",
+  "description": "Pesquisa jurídica brasileira pelo MCP remoto IAJUS (https://mcp.iajus.com.br/mcp): jurisprudência, precedentes qualificados e legislação federal, estadual e municipal; busca de decisões em seis modalidades, leitura de normas e decisões, tramitação na Câmara e seis skills. Acesso conforme o plano; o Gratuito tem limite semanal de buscas e a pesquisa Lex usa créditos da conta. Cobertura e limites: página de planos. Citações levam a fontes oficiais quando disponíveis. OAuth 2.1.",
   "author": {
     "name": "Celeris Juris Tecnologia e Inteligência Jurídica LTDA",
     "email": "contato@iajus.com.br",
@@ -16,7 +16,7 @@
   "interface": {
     "displayName": "IAJUS Direito Brasileiro",
     "shortDescription": "Pesquisa jurídica brasileira",
-    "longDescription": "Investigue uma questão de direito brasileiro: localize decisões, precedentes qualificados e dispositivos legais e confira cada citação nos registros e trechos disponíveis. Para um artigo de lei em uma data indicada, consulte o texto e as alterações disponíveis e informe quando o histórico não permite confirmar a redação ou a vigência naquela data. Os resultados preservam a proveniência e as fontes oficiais quando disponíveis, distinguindo lacunas, pesquisa parcial e ausência de íntegra. O acesso segue o plano da conta IAJUS (planos em https://iajus.com.br/planos): o Gratuito tem limite semanal de consultas e créditos, e a cobertura e os limites atuais de cada plano estão na página de planos. A pesquisa Lex usa os créditos do Lex da conta. Requer uma conta IAJUS e autenticação OAuth 2.1.",
+    "longDescription": "Investigue uma questão de direito brasileiro: localize decisões, precedentes qualificados e dispositivos legais, acompanhe um projeto na Câmara dos Deputados e confira cada citação nos registros e trechos disponíveis. Para um artigo de lei em uma data indicada, consulte o texto e as alterações disponíveis e informe quando o histórico não permite confirmar a redação ou a vigência naquela data. Os resultados preservam a proveniência e as fontes oficiais quando disponíveis, distinguindo lacunas, pesquisa parcial e ausência de íntegra. O acesso segue o plano da conta IAJUS (planos em https://iajus.com.br/planos): o Gratuito tem limite semanal de buscas, e a cobertura e os limites atuais de cada plano estão na página de planos. A pesquisa Lex usa os créditos do Lex da conta. Requer uma conta IAJUS e autenticação OAuth 2.1.",
     "developerName": "Celeris Juris Tecnologia e Inteligência Jurídica LTDA",
     "category": "Education & Research",
     "capabilities": ["Case-law research", "Qualified precedents", "Statutory article research", "Citation verification"],
@@ -25,7 +25,7 @@
     "privacyPolicyURL": "https://iajus.com.br/privacidade",
     "termsOfServiceURL": "https://iajus.com.br/termos",
     "defaultPrompt": [
-      "Mapeie a evolução do entendimento do STJ sobre vazamento de dados desde 2020 e cite precedentes oficiais divergentes.",
+      "Verifique se «dano moral in re ipsa» aparece literalmente em acórdão do STJ e mostre o trecho e o link da fonte.",
       "Audite as citações desta peça: confirme existência, fidelidade e vigência, e sinalize precedentes superados com fontes oficiais.",
       "Localize o art. 927 do Código Civil nas fontes disponíveis, cite sua origem e informe os limites temporais."
     ],

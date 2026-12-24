@@ -6,18 +6,17 @@ O código e as skills deste pacote são licenciados sob Apache-2.0. Consulte [`L
 
 A licença deste pacote cobre apenas os arquivos do próprio pacote. O servidor MCP IAJUS, suas APIs, as fontes e o corpus jurídico por trás dele são proprietários da Celeris Juris Tecnologia e Inteligência Jurídica LTDA e não são licenciados por este pacote. O acesso segue os planos, a autenticação, os limites e os termos IAJUS.
 
-> O MCP IAJUS expõe um catálogo enxuto: dezessete ferramentas de corpus (decisões,
-> precedentes, normas, artigos, leitura, relações, vocabulário, cobertura e fonte oficial),
-> seis da pesquisa Lex e duas do painel opcional, 25 no total. Use os argumentos
-> do schema anunciado por cada ferramenta: algumas recebem objetos como `busca` ou
-> `leitura`; outras recebem campos diretos. Não acrescente `modo` quando não for previsto.
+> O MCP IAJUS pesquisa decisões, precedentes, normas e artigos, lê os textos, mostra as
+> relações entre eles, acompanha projetos na Câmara dos Deputados e faz a pesquisa Lex.
+> Use os argumentos do schema anunciado por cada ferramenta: algumas recebem objetos como
+> `busca` ou `leitura`; outras recebem campos diretos. Não acrescente `modo` quando não for previsto.
 > Autenticação por **OAuth 2.1** (login no navegador, refresh automático). Ver [histórico de alterações](https://github.com/rafaelob/iajus-plugin-public/blob/main/plugins/iajus-juris/CHANGELOG.md).
 
 Com este plugin, você ganha **skills** que ensinam o agente a pesquisar/citar
 jurisprudência e legislação brasileira **+** o **servidor MCP remoto IAJUS** já
 configurado. Não precisa configurar o MCP na mão.
 
-O corpus cobre **milhões de acórdãos** nas famílias: **tribunais superiores**
+O corpus reúne acórdãos das famílias: **tribunais superiores**
 (STF/STJ/TST/TSE/STM/TNU), **TJs** (estaduais), **TRFs**, **TRTs**, **TREs**,
 **Tribunais de Contas** (TCU + TCEs), **Turmas Recursais dos JEFs** e
 **jurisprudência administrativa** (CARF) - mais **legislação federal, estadual e
@@ -34,10 +33,10 @@ municipal**.
 | Componente | Conteúdo |
 |---|---|
 | `skills/pesquisar-jurisprudencia/` | quando e **como** buscar e **citar** acórdãos, súmulas, temas e informativos com `pesquisar_decisoes` (híbrida, semântica, textual, expressão, ontologia e CNJ), `pesquisar_precedentes`, `pesquisar_informativos` e `ler_documento` (todas as famílias: superiores, TJs, TRFs, TRTs, TREs, Tribunais de Contas, Turmas Recursais, administrativo CARF) |
-| `skills/consultar-legislacao/` | como localizar leis e dispositivos **federais** por nome, número ou tema com `pesquisar_normas` e `pesquisar_artigos`, ler o texto com `ler_documento` e identificar e conferir alterações na fonte oficial com `localizar_norma_fonte_oficial`, `consultar_alteracoes_norma` e `enumerar_normas_federais`, e o grafo com `explorar_relacoes_juridicas` |
+| `skills/consultar-legislacao/` | como localizar leis e dispositivos **federais** por nome, número ou tema com `pesquisar_normas` e `pesquisar_artigos`, ler o texto com `ler_documento` e identificar e conferir alterações na fonte oficial com `localizar_norma_fonte_oficial`, `consultar_alteracoes_norma` e `enumerar_normas_federais`, e o grafo com `explorar_relacoes_juridicas`; também a tramitação de um projeto na Câmara com `consultar_tramitacao_proposicao` |
 | `skills/consultar-legislacao-estadual/` | como consultar legislação **estadual e municipal** e localizar a fonte oficial quando disponível (UF [+ município] + tipo + número + ano) |
 | `skills/corpus-status/` | o que a base declara AGORA (`consultar_cobertura_acervo` e `consultar_cobertura_legislacao`): por família, tribunal, precedentes e legislação, com `as_of`, limites e estado da medição |
-| `skills/verificar-citacoes/` | confere as citações de um texto (petição, parecer, memorial) contra a fonte oficial: existência, fidelidade e **vigência**, com veredito por citação (CONFIRMADA / DESATUALIZADA / NÃO LOCALIZADA) - o antídoto da alucinação de citação |
+| `skills/verificar-citacoes/` | confere as citações de um texto (petição, parecer, memorial) contra a fonte oficial: existência, fidelidade e **vigência**, com veredito por citação (CONFIRMADA / DESATUALIZADA / NÃO LOCALIZADA / NÃO VERIFICÁVEL) |
 | `skills/pesquisa-juridica-lex/` | a pesquisa Lex: `pesquisa_juridica_lex` e `pesquisa_profunda_lex`, com `consultar_tarefa_lex` para acompanhar a profunda ou a comum que respondeu `em_execucao`, `cancelar_tarefa_lex` para interromper a profunda, e os créditos do Lex da conta |
 | `agents/` (8 subagentes) | `pesquisador-juris`, `elaborador-tese`, `refutador-tese`, `precedentes-vinculantes`, `processo-juris`, `legislacao-juris`, `memorialista-juris`, `conferente-citacoes`. No Claude Code, cada um se chama `iajus-juris:<nome>`. Claude Code e Cowork carregam `agents/*.md`; o chat do claude.ai usa as skills diretamente ([documentação da Anthropic](https://support.claude.com/en/articles/13837440-use-plugins-in-claude), consultada em 2026-10-14). Os especialistas têm somente `Skill` e `Read`: analisam fontes e solicitam consultas à conversa principal, que usa o MCP conectado. Nenhum agente depende do nome que o host dá ao servidor, recebe Bash ou escreve em disco |
 | `.mcp.json` | servidor `iajus` (streamable-HTTP) autenticado por **OAuth 2.1** (`oauth.scopes` = `openid email offline_access`) |
@@ -62,23 +61,24 @@ Leia o [fluxo de pesquisa com especialistas](skills/pesquisar-jurisprudencia/ref
 
 | Tool | Para quê |
 |---|---|
-| `pesquisar_decisoes` | decisões judiciais por `busca.modo`: `hibrida` (significado + texto, fusão RRF), `semantica`, `textual` (termos, frase exata), `expressao` (regex POSIX), `ontologia` (ramo OJBU) e `cnj` (número de processo, exato ou por componentes) |
+| `pesquisar_decisoes` | decisões colegiadas (monocráticas e despachos quando pedidos) e doutrina de acesso aberto, por `busca.modo`: `hibrida` (significado + texto, fusão RRF), `semantica`, `textual` (termos, frase exata), `expressao` (regex POSIX), `ontologia` (ramo OJBU) e `cnj` (número de processo, exato ou por componentes) |
 | `pesquisar_precedentes` | súmulas, súmulas vinculantes, temas, IRDR, IAC, OJ e precedentes normativos, por número ou matéria; canceladas saem marcadas quando comprovadas; sem prova, «status não confirmado» |
 | `ver_historico_juridico` | versões de redação e eventos de um precedente, pelo `id_documento` da pesquisa de precedentes |
 | `pesquisar_informativos` | informativos STF e STJ (conteúdo editorial), por texto, ramo, ano ou edição |
 | `pesquisar_normas` | legislação por `busca.modo`: híbrida, semântica, textual, expressão, ontologia, nome ou apelido (como CLT) e número |
 | `pesquisar_artigos` | artigos e outros dispositivos legais, por texto, norma, tipo de unidade ou ramo |
-| `ler_documento` | lê uma norma por tipo, número e ano (`texto_norma`), um dispositivo pelo identificador (`dispositivo`) ou o texto de uma decisão pelo `unit_id` (`texto_acordao`) |
+| `ler_documento` | lê uma norma por tipo, número e ano (`texto_norma`), um dispositivo pelo identificador (`dispositivo`) e os vizinhos dele (`navegacao`), um termo dentro de uma norma federal (`busca_na_norma`), o texto de uma decisão pelo `unit_id` (`texto_acordao`) ou uma obra de acesso aberto (`texto_doutrina`) |
 | `explorar_relacoes_juridicas` | citações, quem cita uma norma ou artigo, dispositivos citados por um documento e grafo de alterações de uma norma federal |
 | `consultar_ontologia_ojbu` | ontologia OJBU: ramos, temas transversais e códigos TPU |
 | `consultar_regras_classificacao` | protocolo da classificação OJBU: desempate, temas, schema e exemplos |
 | `consultar_tipo_documental` | família e sugestões de ramo de um tipo documental, como LEI, SUM ou PEC |
 | `consultar_orgaos_julgadores` | turmas, câmaras e seções de um tribunal, para o filtro `orgao_julgador` |
-| `consultar_cobertura_acervo` | cobertura e atualização declaradas do acervo, por seção e família |
+| `consultar_cobertura_acervo` | cobertura e atualização declaradas do acervo, por seção, por família ou por tribunal e mês |
 | `consultar_cobertura_legislacao` | mapa cadastrado de fontes de legislação por esfera e UF |
 | `localizar_norma_fonte_oficial` | localiza uma norma na fonte oficial (Senado, Planalto e portais), por tema federal ou pela identidade exata |
 | `consultar_alteracoes_norma` | alterações registradas de uma norma federal |
 | `enumerar_normas_federais` | normas federais de um tipo e ano, como a fonte as devolve |
+| `consultar_tramitacao_proposicao` | situação e andamento de um projeto na Câmara dos Deputados, lidos na hora na fonte oficial; não cobre o Senado, e se a Câmara não responder o assistente diz que nada foi medido |
 | `pesquisa_juridica_lex`, `pesquisa_profunda_lex` | pesquisa Lex, comum e profunda; a profunda devolve um `consulta_id` acompanhado por `consultar_tarefa_lex` e interrompido por `cancelar_tarefa_lex`; a comum que responde `em_execucao` também é acompanhada por `consultar_tarefa_lex` |
 | `listar_conversas_lex`, `consultar_conversa_lex` | histórico das conversas Lex da conta IAJUS, para retomar uma conversa |
 | `abrir_painel_iajus` | painel opcional; não inicia pesquisa |
@@ -102,12 +102,15 @@ ferramenta:
 - «Mostre o texto do art. 927 do Código de Processo Civil (Lei 13.105/2015) e as alterações
   registradas na fonte oficial.» (`pesquisar_artigos`, `ler_documento`,
   `consultar_alteracoes_norma`)
+- «Esta frase aparece em alguma decisão do STJ? Mostre o trecho original e o link.»
+  (`pesquisar_decisoes` com frase exata, `ler_documento`)
+- «Qual é a situação do PL 2338/2023 na Câmara dos Deputados?» (`consultar_tramitacao_proposicao`)
 - «Confira as citações deste parecer contra a fonte oficial e dê o veredito de cada uma:
   [cole o texto].» (skill `verificar-citacoes`)
 - «O que a base IAJUS declara hoje sobre a cobertura do TJSP, e com que data de medição?»
   (`consultar_cobertura_acervo`)
 - «Faça uma pesquisa Lex comum: o STJ admite dano moral in re ipsa em caso de vazamento de
-  dados pessoais?» (`pesquisa_juridica_lex`, que consome o limite do plano da conta)
+  dados pessoais?» (`pesquisa_juridica_lex`, que usa os créditos do Lex da conta)
 
 ## Solução de problemas
 
@@ -115,8 +118,8 @@ ferramenta:
   `/mcp`, escolha `iajus` e autentique de novo; no claude.ai e no Cowork, reconecte o conector
   `iajus` na aba **Connectors** do plugin. Use a mesma conta da aplicação IAJUS.
 - **Créditos do Lex esgotados (`quota_esgotada`):** a pesquisa Lex usa os créditos do Lex da conta, descritos
-  em "Pesquisa Lex" abaixo. Não repita a chamada: repita ao usuário a mensagem da recusa, sem números, e
-  as ferramentas de corpus (decisões, precedentes, normas) não usam créditos.
+  em "Pesquisa Lex" abaixo. Não repita a chamada: repita ao usuário a mensagem da recusa, sem números.
+  As ferramentas de corpus (decisões, precedentes, normas) não usam créditos.
 - **Limite do plano (`plan_quota_exhausted`) ou órgão fora do plano (`plan_court_not_included`):**
   veja "Planos e limites" abaixo.
 - **Zero resultados:** um zero não prova que a decisão ou a norma não existe. O acervo é vivo e
@@ -322,8 +325,8 @@ Customizations, Installed MCP Servers, Authenticate. O login OAuth abre no naveg
 - **O que a IAJUS guarda no servidor:** nas ferramentas de consulta ao acervo (decisões,
   precedentes, normas, documentos), o texto da consulta pode ser armazenado após um filtro
   automático de dados pessoais e credenciais. Esse filtro não garante anonimização. Também
-  ficam registros de uso (ferramenta, recortes como tribunal e ano, data, hora e resultado). Na busca
-  semântica, o texto pode ser enviado a provedores externos de embeddings (OpenAI ou Google)
+  ficam registros de uso (ferramenta, recortes como tribunal e ano, data, hora e resultado). Nas buscas
+  híbrida e semântica, o texto pode ser enviado a provedores externos de embeddings (OpenAI ou Google)
   apenas para gerar o vetor de busca. Na pesquisa Lex (`pesquisa_juridica_lex` e
   `pesquisa_profunda_lex`) a conversa é guardada: consulta, contexto, restrições e resposta
   ficam em histórico próprio do canal MCP e plugin, separado do Studio, ligado à sua conta e
@@ -352,11 +355,13 @@ A pesquisa assistida e a pesquisa profunda do Lex Agentis usam os créditos do L
 
 O assistente deve respeitar a autorização e os limites devolvidos pelo servidor, sem estimar disponibilidade quando não há informação. Depois de uma recusa por limite, não repete a chamada: informa a renovação quando fornecida e pode oferecer buscas diretas ao acervo, sujeitas ao saldo de consultas e aos direitos do plano. Não as apresenta como gratuitas ou ilimitadas. Preserva a mesma chave ao retomar uma operação, sem iniciar nova pesquisa por engano.
 
+## Quando a busca vem incompleta
+
+O assistente diz o que veio e o que faltou, e continua a mesma busca quando a IAJUS indica que há mais resultados. Uma busca que não terminou nunca vira «não existe». Uma pesquisa Lex longa continua a mesma até terminar; não é iniciada de novo.
+
 ## Planos e limites
 
-O acesso segue o plano da conta IAJUS: Gratuito, Essencial, Pro, Max, Equipe (3 a 12 pessoas) e Empresarial. Planos e valores: <https://iajus.com.br/planos>.
+O plano Gratuito tem limite semanal de buscas; a pesquisa Lex usa os créditos do Lex da conta. A cobertura e os limites de cada plano estão em <https://iajus.com.br/planos>.
 
-- **Gratuito:** inclui pesquisa assistida no IAJUS Studio dentro dos créditos disponíveis. Consultas e créditos têm saldos semanais separados. A pesquisa profunda está disponível a partir do Essencial.
-- **Raio-X, Bisturi e Agentes Oráculos Jurídicos** são recursos experimentais do IAJUS Studio. Consulte os planos elegíveis e confira na sua conta quais recursos já foram liberados.
-- **`plan_quota_exhausted`:** o limite semanal do plano foi atingido. O assistente explica o limite, informa a renovação quando o retorno a traz e indica a página de planos.
-- **`plan_court_not_included`** (ou um `notice` com órgãos excluídos): a busca não cobriu os órgãos fora do plano. O assistente diz quais órgãos o Gratuito cobre e não apresenta o resultado como cobertura dos demais.
+- **`plan_quota_exhausted`:** acabaram as buscas do plano neste período. O assistente repete a mensagem do servidor, com o momento da renovação, e não tenta de novo.
+- **`plan_court_not_included`** (ou um `notice` com órgãos excluídos): a busca não cobriu os órgãos fora do plano. O assistente diz quais ficaram de fora, quando o retorno os traz, e não apresenta o resultado como cobertura deles.

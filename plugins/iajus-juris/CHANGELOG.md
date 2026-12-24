@@ -5,6 +5,49 @@ Versões relevantes do plugin público `iajus-juris`. Formato baseado em
 [SemVer](https://semver.org/). O motor de busca e o corpus vivem no MCP remoto
 IAJUS - o plugin é o cliente fino.
 
+## [3.0.68] - 2026-12-23
+
+### Alterado
+
+- A pesquisa de jurisprudência começa pelo caminho mais curto: número, frase exata, assunto ou precedente qualificado, depois a leitura da decisão e a resposta.
+- Cada decisão citada traz tribunal, classe e número, órgão julgador, relator, data e link, quando vierem no retorno; entre aspas, só o texto lido na conversa.
+- As orientações da pesquisa Lex sobre créditos e histórico ficaram mais curtas. Nenhuma ferramenta, rota ou schema muda.
+
+## [3.0.67] - 2026-12-23
+
+### Alterado
+
+- A descrição do plugin nos catálogos foi encurtada para caber em menos de 500 caracteres e não ser cortada na listagem. O que ela informa continua igual, e nenhuma ferramenta, rota ou schema muda.
+
+## [3.0.66] - 2026-12-23
+
+### Alterado
+
+- README: o texto da busca pode ir a um provedor externo (OpenAI ou Google), só para gerar o vetor de busca, tanto na busca híbrida quanto na semântica. Antes, o README citava apenas a semântica.
+- README: o acervo é descrito pelas famílias de tribunais, sem estimativa de volume; a medida atual vem de `consultar_cobertura_acervo`. Nenhuma ferramenta, rota ou schema muda.
+
+## [3.0.65] - 2026-12-23
+
+### Corrigido
+
+- Decisões monocráticas e despachos de um processo: o assistente passa a pedi-los pela busca textual com o número do processo. Antes, o pedido usava um modo de busca que não aceita esse filtro e era recusado.
+- README: a orientação para quando os créditos do Lex acabam ficou clara.
+
+## [3.0.64] - 2026-12-23
+
+### Adicionado
+
+- Acompanhe um projeto de lei na Câmara dos Deputados: pergunte pelo tipo, número e ano (por exemplo, PL 2338/2023) e o assistente lê na hora, nos Dados Abertos da Câmara, a ementa, a situação e os últimos andamentos. O Senado e as assembleias não entram nessa consulta, e o assistente avisa isso.
+
+### Alterado
+
+- Quando uma parte da busca não termina, o assistente mostra o que já veio, diz o que faltou e continua do ponto certo, em vez de recomeçar ou tratar a resposta como completa.
+- Cada busca começa pela pergunta certa: a frase exata ou a mesma ideia; só decisões de colegiado ou também decisões de um só relator; um tribunal ou todos. O ano no número do processo não é mais confundido com o ano do julgamento.
+- A conferência de citações abre o texto antes de transcrever e diz se o trecho é da ementa, de um excerto ou da decisão. Texto antigo de lei só é dado como tal com dispositivo, fonte e data.
+- A pesquisa Lex que ainda está em andamento é acompanhada até terminar, sem abrir uma segunda pesquisa e sem gastar créditos de novo.
+- As recusas ficaram claras: limite do plano, tribunal ou legislação fora do plano, falta de acesso e pedido incompleto são avisos diferentes, e o assistente repete a mensagem do servidor.
+- Os guias saíram do caminho principal da skill de jurisprudência para arquivos de apoio (vocabulário; painel e síntese), o que a deixa mais curta. Nenhuma ferramenta, rota ou schema muda no pacote.
+
 ## [3.0.63] - 2026-12-16
 
 ### Alterado
@@ -29,13 +72,13 @@ IAJUS - o plugin é o cliente fino.
 
 ### Alterado
 
-- README, seção «Pesquisa Lex»: a nova subseção «Regra comercial e resposta do servidor» distingue créditos de consultas. A pesquisa assistida do Lex Agentis usa 1 crédito e a pesquisa profunda usa 2 créditos, inclusive pelo MCP ou plugin, sem descontar do saldo de consultas das buscas diretas ao acervo, e descreve o benefício de sete dias ilimitados para assinaturas elegíveis com o cupom IAJUSLEX. Ela substitui o parágrafo sobre limites semanais compartilhados e horários de renovação. Depois de uma recusa por limite, o assistente pode oferecer buscas diretas ao acervo, sujeitas ao saldo de consultas e aos direitos do plano, sem apresentá-las como gratuitas ou ilimitadas. Nenhuma ferramenta, rota ou schema muda.
+- README, seção «Pesquisa Lex»: a nova subseção «Regra comercial e resposta do servidor» distingue os créditos da pesquisa Lex do saldo de consultas das buscas diretas ao acervo. Ela substitui o parágrafo sobre limites semanais compartilhados e horários de renovação. Depois de uma recusa por limite, o assistente pode oferecer buscas diretas ao acervo, sujeitas ao saldo de consultas e aos direitos do plano, sem apresentá-las como gratuitas ou ilimitadas. Nenhuma ferramenta, rota ou schema muda.
 
 ## [3.0.42] - 2026-11-18
 
 ### Alterado
 
-- Copy: plano da conta; marca no feminino; limite do Gratuito; liberação do Raio-X, do Bisturi e dos Oráculos. A pesquisa Lex passa a seguir os limites semanais do plano da conta, a marca aparece no feminino («a IAJUS») e o Gratuito declara um limite semanal de consultas e créditos, sem números nem lista de órgãos no plugin (a cobertura e os limites atuais de cada plano ficam na página de planos). Raio-X e Bisturi constam em liberação gradual e os Agentes Oráculos Jurídicos como «em breve». Nenhuma ferramenta, rota ou schema muda.
+- Copy: plano da conta; marca no feminino; limite do Gratuito. A pesquisa Lex passa a seguir os limites semanais do plano da conta, a marca aparece no feminino («a IAJUS») e o Gratuito declara um limite semanal de consultas e créditos, sem números nem lista de órgãos no plugin (a cobertura e os limites atuais de cada plano ficam na página de planos). Nenhuma ferramenta, rota ou schema muda.
 
 ## [3.0.38] - 2026-11-18
 
@@ -49,7 +92,6 @@ IAJUS - o plugin é o cliente fino.
 
 - As skills ganham a seção «Planos e limites»: o acesso segue o plano da conta IAJUS (Gratuito, Essencial, Pro, Max, Equipe e Empresarial, com link para os planos); o Gratuito cobre apenas os tribunais superiores (STF, STJ, TST, TSE e STM) e os TRFs e não inclui o IAJUS Studio nem a pesquisa profunda.
 - `plan_quota_exhausted`: a skill explica que o limite semanal do plano foi atingido, informa a renovação só quando o retorno a traz e não repete a chamada. `plan_court_not_included` ou um `notice` com órgãos excluídos: a skill diz quais órgãos o Gratuito cobre e nunca apresenta a busca como cobertura dos demais.
-- Raio-X, Bisturi e Agentes Oráculos Jurídicos passam a constar como fase experimental, com liberação gradual.
 - Os textos que valem para qualquer assistente deixam de nomear o ChatGPT (limite compartilhado entre os assistentes conectados à conta e histórico Lex).
 
 ### Documentação

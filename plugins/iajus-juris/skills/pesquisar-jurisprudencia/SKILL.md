@@ -12,6 +12,31 @@ somente os resultados recebidos e devolva a lacuna quando faltarem fontes.
 
 Use somente os nomes e schemas que a conexão realmente exibe. Os schemas são fechados: envie apenas os campos aceitos pelo ramo escolhido. Se uma rota não estiver listada, informe a indisponibilidade; não presuma outro nome.
 
+## Caminho mais curto
+
+1. Número de processo: pesquisar_decisoes, modo cnj. Frase entre aspas: modo textual com frase_exata. Assunto: modo hibrida. Súmula, tema ou tese qualificada: pesquisar_precedentes.
+2. Abra com ler_documento a decisão que vai sustentar a resposta.
+3. Responda e cite; pare quando a pergunta estiver respondida.
+
+## A busca terminou? Continue ou avise
+
+Leia error_code, busca_status, busca_motivos, aviso_busca e filtros_ignorados antes de responder. Resultado parcial serve, com o limite dito. Só o zero medido permite dizer que algo não está no acervo, e só no recorte consultado.
+
+| Sinal | O que fazer |
+|---|---|
+| parcial | Uma parte da busca não terminou. Use o que veio, diga o que faltou e nunca conclua que nada mais existe. |
+| completa, com janela_limitada ou paginacao em busca_motivos | A busca terminou, mas há mais para ver. Continue com page_info.next_cursor ou refine o recorte; a lista não é o conjunto. |
+| incompleta, com falha_busca ou timeout | A busca não terminou. Repita uma vez com recorte mais estreito; se persistir, diga que a busca FALHOU. Nunca diga «não encontrado». |
+| completa com zero resultados | Zero medido neste recorte: diga «não está no acervo», que não prova que a decisão não exista, e, se vier link_pesquisa_geral, ofereça-o como a pesquisa oficial do tribunal. no_result_reason como index_gap, embedding_gap, timeout_degraded, source_error ou unattributed_empty não autoriza essa frase. |
+| rate_limited | A ferramenta não foi executada. Espere o retry_after_ms e repita a mesma chamada uma vez. |
+| cursor_invalido, cursor_expirado ou cursor_resultados_alterados | Refaça a mesma busca sem cursor e não some a primeira página repetida como resultados novos. |
+| input_contract_refused | A entrada não foi lida (número que não normaliza, regex malformada, tipo inexistente). Reformule como a mensagem indicar; não é falha do acervo. |
+| filtro_nao_suportado, ou filtros_ignorados não vazio | O filtro não foi aplicado. Mantenha a restrição do usuário, informe a limitação e só repita por outra modalidade com o mesmo filtro e recorte equivalente. Se for preciso remover ou enfraquecer a restrição, pare e pergunte. |
+
+Continue só com o cursor que a resposta trouxe, com a mesma consulta, filtros e tamanho; nunca monte um cursor nem deduza a última página de uma lista curta. Se o host desistir de esperar, o resultado é desconhecido, não zero. Não prometa tempo de resposta.
+
+As ferramentas desta skill não usam créditos do Lex. Se a busca direta não resolver a pergunta, ofereça ao usuário a pesquisa Lex (skill pesquisa-juridica-lex); não a inicie sem o pedido ou o aceite dele.
+
 ## Pesquisa de decisões
 
 pesquisar_decisoes recebe um único objeto busca com modo. Exemplo (híbrida, recortada por tribunal e ano):
@@ -20,7 +45,13 @@ pesquisar_decisoes recebe um único objeto busca com modo. Exemplo (híbrida, re
 {"busca": {"modo": "hibrida", "consulta": "responsabilidade civil por vazamento de dados pessoais", "filtros": {"tribunal": "STJ", "ano_min": 2020}}}
 ```
 
-Mantenha todos os filtros escolhidos em uma repetição.
+Escolhas que mudam o resultado:
+
+- Frase exata ou ideia parecida: para saber se uma frase aparece, use textual com frase_exata e abra a decisão; para achar argumento semelhante, use hibrida ou semantica. Paráfrase ou primeira posição não prova que a frase consta.
+- tipo omitido traz só decisões colegiadas. Decisão monocrática e despacho vêm quando pedidos em filtros.tipo (decisao_monocratica, despacho); cnj não aceita tipo: para um processo, use textual com o número em consulta. Sentença ainda não é servida: volta vazia, com aviso.
+- Tribunal: mantenha o que o usuário disse, também o estadual (TJSP, TJPR). Se o mesmo número existir em mais de um tribunal, mostre cada um com o seu ou pergunte.
+- Ano: o ano dentro de um número («Acórdão 2622/2015») identifica o ato; ano_min e ano_max filtram a data do julgamento. Na dúvida, pergunte; nunca troque a busca com filtro por outra sem ele.
+- Doutrina de acesso aberto: filtros.familia doutrina, que só combina com frase_exata, ignorar_maiusculas e allow_unindexed_scan. Leia a obra em ler_documento, modo texto_doutrina, com o documento_id de ref_interna; para baixar, dê o link da fonte.
 
 | modo | Uso e filtros próprios |
 |---|---|
@@ -42,13 +73,13 @@ Filtros do Brasil, em filtros:
 | tema_numero | inteiro a partir de 1 (número do tema registrado na decisão) | hibrida, textual, expressao |
 | is_repercussao_geral | booleano (recorta o reconhecimento de repercussão geral) | hibrida, textual, expressao |
 
-O limite padrão é 20, ajustável de 1 a 100 conforme a quantidade pedida. Para buscar mais, use page_info.next_cursor em busca.cursor e repita consulta, filtros e tamanho; pare na quantidade solicitada ou quando não houver continuação. Não percorra todas as páginas sem necessidade.
+O limite padrão é 20 (1 a 100, conforme a quantidade pedida). Para mais, repita consulta, filtros e tamanho com page_info.next_cursor em busca.cursor; pare na quantidade pedida ou sem continuação.
 
-Híbrida, semântica, textual e ontológica percorrem uma janela de até três páginas, limitada a 100 resultados (60 com páginas de 20). Fim da janela ou truncated não significa fim do acervo: refine o recorte para pesquisar além dela. Cursor expirado, inválido ou ranking alterado exige reiniciar a busca; não acumule a primeira página repetida como novos resultados. Expressão e CNJ usam a paginação oferecida pelo executor; varredura sem índice pode não oferecer cursor. A consulta textual por número de processo exato, sem frase_exata nem cursor, localiza o próprio processo: ignora ordenação e tamanho_pagina e não admite tema_tipo nem discovery_only.
+Híbrida, semântica, textual e ontológica percorrem uma janela de até três páginas e 100 resultados (60 com páginas de 20). O fim da janela não é o fim do acervo: refine o recorte para ir além. Expressão e CNJ usam a paginação do executor; varredura sem índice pode vir sem cursor. A consulta textual por número de processo exato, sem frase_exata nem cursor, localiza o próprio processo: ignora ordenação e tamanho_pagina e não admite tema_tipo nem discovery_only.
 
 Comece pela modalidade adequada à pergunta. Buscas adicionais só para fato faltante, pedido exaustivo ou afirmação ainda sem suporte, não para melhorar o fraseado. Para “entendimento atual”, priorize precedentes qualificados (pesquisar_precedentes); confira o estado retornado antes de usá-los como amparo.
 
-Ranking, similaridade semântica e proximidade na ontologia ajudam a encontrar candidatos; não demonstram a força jurídica, a atualidade ou a pertinência ao caso. Para avaliar um precedente, confira espécie, órgão, tese e situação retornados e seu alcance no caso. O filtro apenas_vinculantes seleciona a vinculatividade registrada, mas não confirma sozinho a situação atual nem a aplicação aos fatos. Distinga fundamento vinculante comprovado de orientação ou informação editorial; não atribua efeito vinculante apenas pelo nome, pelo órgão ou pela posição na busca.
+Ranking, similaridade e proximidade na ontologia só acham candidatos: não provam força jurídica, atualidade nem pertinência ao caso. Para avaliar um precedente, confira espécie, órgão, tese, situação e alcance no caso. apenas_vinculantes seleciona a vinculatividade registrada, sem confirmar a situação atual nem a aplicação aos fatos. Distinga fundamento vinculante comprovado de orientação editorial; não atribua efeito vinculante pelo nome, órgão ou posição na busca.
 
 ## Consulta por número de processo
 
@@ -87,20 +118,6 @@ CNJ incompleto ou de origem desconhecida, como «0600201-63.2024»: o numero tru
 
 Uma linha que apenas cita o número no texto não é a decisão pedida. Quando signals.numero_citado vier verdadeiro, ou o aviso disser que a decisão com esse número não foi encontrada e que as decisões listadas só contêm o número, diga isso ao usuário e não apresente nenhuma delas como o julgamento do processo.
 
-## Recusas e selos da busca
-
-Leia error_code, busca_status (completa, parcial ou incompleta), busca_motivos, aviso_busca e filtros_ignorados antes de responder.
-
-| Sinal | O que fazer |
-|---|---|
-| input_contract_refused | A entrada não foi lida (número que não normaliza, regex malformada, tipo inexistente). Reformule como a mensagem indicar e repita; não é falha do acervo. |
-| filtro_nao_suportado, ou filtros_ignorados não vazio | O filtro nomeado não foi aplicado. Preserve a restrição do usuário e informe essa limitação; não apresente resultados como se o recorte tivesse valido. Só repita por outra modalidade ou fonte suportada se ela mantiver o mesmo filtro e um recorte equivalente. Se isso exigir remover ou enfraquecer a restrição, pare e pergunte ao usuário se deseja uma busca mais ampla. |
-| parcial com janela_limitada | Foi vista só uma janela. Continue com page_info.next_cursor ou refine o recorte; a lista não é o conjunto. |
-| incompleta, com falha_busca ou timeout | A busca não terminou. Repita uma vez com recorte mais estreito; se persistir, diga que a busca FALHOU. Nunca diga «não encontrado». |
-| completa com zero resultados | Zero medido neste recorte: diga «não está no acervo» e, se vier link_pesquisa_geral, ofereça-o como a pesquisa oficial do tribunal para conferir. no_result_reason como index_gap, embedding_gap, timeout_degraded, source_error ou unattributed_empty não autoriza essa frase. |
-
-As ferramentas desta skill não usam créditos do Lex. Se a busca direta não resolver a pergunta, ofereça ao usuário a pesquisa Lex (skill pesquisa-juridica-lex); não a inicie sem o pedido ou o aceite dele.
-
 ## Ler uma decisão
 
 Para ler uma decisão devolvida pela busca, use ler_documento com leitura.modo texto_acordao e o unit_id (UUID) exato do resultado:
@@ -119,7 +136,7 @@ Para achar o trecho num acórdão longo sem paginar tudo, ou ler só uma parte d
 
 - consulta: frase ou termos, até 500 caracteres, sem diferença de acento, caixa ou espaço. A resposta traz trechos (inicio, fim, secao, texto, ocorrencias, motivo) e escopo, no lugar da página.
 - modo_leitura, só com consulta: relevancia (o padrão) devolve os k trechos mais relevantes; exato procura a frase literal e devolve todas as ocorrências, contadas em total_ocorrencias (continue com next_offset e a mesma versao_texto).
-- secao: cabecalho, ementa, relatorio, voto_relator, dispositivo, voto_vogal, voto_vencido, voto_vista, declaracao_voto, acordao, certidao_julgamento, assinatura e os aliases preambulo e voto; vale com ou sem consulta e só no inteiro teor. certidao_julgamento contém o resultado do julgamento (extrato da ata ou certidão). voto abrange do primeiro ao último voto, inclusive os trechos entre eles e o dispositivo que fecha o último; para um voto específico, use o rótulo correspondente. Se uma seção se repete, a consulta percorre todas as ocorrências; sem consulta, a leitura pagina uma e informa os offsets das outras. Seção não detectada responde secao_indisponivel com as seções achadas: se outra seção listada servir ao mesmo pedido, peça-a. Se só vier desconhecida (segmentação plana), ou o texto servido for ementa ou texto da unidade, declare que a seção não foi isolada; a leitura sem secao ou pela fonte oficial não comprova esse recorte.
+- secao: cabecalho, ementa, relatorio, voto_relator, dispositivo, voto_vogal, voto_vencido, voto_vista, declaracao_voto, acordao, certidao_julgamento, assinatura, voto_sem_atribuicao (voto cujo autor o texto não deixou identificar: não o atribua a ninguém) e os aliases preambulo e voto; vale com ou sem consulta e só no inteiro teor. certidao_julgamento contém o resultado do julgamento (extrato da ata ou certidão). voto abrange do primeiro ao último voto, inclusive os trechos entre eles e o dispositivo que fecha o último; para um voto específico, use o rótulo correspondente. Se uma seção se repete, a consulta percorre todas as ocorrências; sem consulta, a leitura pagina uma e informa os offsets das outras. Seção não detectada responde secao_indisponivel com as seções achadas: se outra seção listada servir ao mesmo pedido, peça-a. Se só vier desconhecida (segmentação plana), ou o texto servido for ementa ou texto da unidade, declare que a seção não foi isolada; a leitura sem secao ou pela fonte oficial não comprova esse recorte.
 - janela, só com consulta: contexto por trecho, de 200 a 4.000 caracteres (padrão 1.200). k, só com consulta: trechos ou ocorrências por resposta, de 1 a 50 (padrão 5 em relevancia, 20 em exato). Fora da faixa é ajustado e declarado em avisos.
 
 Relevância só ordena trechos: não diz o papel do trecho no julgamento nem prova que algo não consta. Só o modo_leitura exato sobre o inteiro teor completo, com total_ocorrencias 0 e o aviso de que o inteiro teor não contém a frase, sustenta que uma frase não consta, e só no escopo lido: com secao, o aviso diz «na seção X» e a ausência vale só naquela seção. Com busca_status parcial (íntegra cortada) ou conteudo ementa, a ausência não está provada; de outro modo, diga que a leitura não cobriu o acórdão inteiro.
@@ -132,35 +149,30 @@ Dados de um julgamento (relator, redator, vencidos, votos, placar, resultado, te
 
 Em pergunta sobre direitos, deveres ou regime jurídico de uma categoria, busque antes a norma canônica pelo número (skill consultar-legislacao, que traz o mapa por assunto) e só depois a jurisprudência sobre ela.
 
-Se também for relevante a cobertura de órgãos de jurisprudência, consulte primeiro consultar_cobertura_acervo com secao orgaos e familia jurisprudencia, quando disponível, e preserve as_of e limites. Após verificar a identidade, data e redação da norma, ou registrar o que faltou conforme consultar-legislacao, localize a decisão em pesquisar_decisoes, leia o trecho pertinente com ler_documento em texto_acordao usando o unit_id retornado e associe a citação ao que foi lido. Para conferir uma citação já fornecida, siga verificar-citacoes. Se uma etapa faltar, informe a lacuna e limite a conclusão ao que foi comprovado; cobertura não confirma um documento específico. Data de julgamento filtra decisões, não prova a redação normativa vigente naquela data.
+Se a cobertura de órgãos de jurisprudência importar, consulte antes consultar_cobertura_acervo (secao orgaos, familia jurisprudencia), quando disponível, e preserve as_of e limites. Verificada a identidade, data e redação da norma (ou registrado o que faltou, conforme consultar-legislacao), localize a decisão em pesquisar_decisoes, leia o trecho com ler_documento em texto_acordao pelo unit_id retornado e associe a citação ao que foi lido. Para conferir uma citação fornecida, siga verificar-citacoes. Se faltar uma etapa, informe a lacuna e limite a conclusão ao comprovado; cobertura não confirma um documento. Data de julgamento filtra decisões, não prova a redação vigente naquela data.
 
 ## Vocabulário jurídico por operação
 
-Cada uma destas ferramentas faz uma operação de vocabulário, com campos planos. Servem para descobrir o valor certo de um filtro antes de pesquisar_decisoes. Não pesquisam nem abrem decisões, não classificam texto novo e não mostram rótulos atribuídos a um documento.
-
-- consultar_ontologia_ojbu (formato markdown ou json; ramo opcional): resolve sigla de ramo, tema transversal ou código TPU para ojbu_l1, ojbu_l2, ojbu_l3 ou tema_transversal da modalidade ontologia (references/ontologia-ojbu.md). Sem ramo devolve a ontologia inteira; quando já se sabe a área, informe ramo.
-- consultar_regras_classificacao (secao opcional: protocolo, desempate, temas, schema ou exemplos): explica como a classificação OJBU decide, para conferir ou justificar um rótulo; sem secao devolve todas.
-- consultar_tipo_documental (tipo; numero e ano opcionais, e ano exige numero): dá a família e sugestões de ramo de um tipo como LEI, SUM ou PEC. Tipo desconhecido volta com nota e família presumida: é presunção, não confirmação.
-- consultar_orgaos_julgadores (tribunal; trecho_nome e limite opcionais): lista turmas, câmaras e seções, das mais às menos frequentes, para preencher orgao_julgador em pesquisar_decisoes. O padrão é 50 e o máximo 200; use trecho_nome para estreitar.
-
-Leia notas, recusas e limites do retorno. Entrada recusada (entrada_invalida) é campo ausente ou fora da faixa, como ano sem numero: corrija e repita. Resultado vazio diz só que o vocabulário não tem aquela chave neste recorte: confira a grafia, a sigla ou o tribunal e não invente código nem órgão; não conclua que o assunto, o tipo ou o órgão não existe no corpus. A lista de órgãos até o limite não é o rol completo do tribunal.
+Para descobrir o valor certo de um filtro, há uma ferramenta por operação, com campos planos: consultar_ontologia_ojbu (ramos e temas), consultar_regras_classificacao (como a classificação decide), consultar_tipo_documental (família de um tipo como LEI ou SUM) e consultar_orgaos_julgadores (turmas, câmaras e seções de um tribunal). Elas não pesquisam nem abrem decisões. Campos, recusas e limites: references/vocabulario.md.
 
 ## Outras intenções
 
 - Pesquisar tese qualificada: pesquisar_precedentes, por numero (do ato ou tema) ou consulta (matéria ou ramo, como trabalhista; não é texto livre), com filtros de tipo (súmula, SV, tema, IAC, IRDR, OJ, precedente normativo), tribunal, apenas_vinculantes e tipo_familia. Exemplo: `{"busca": {"numero": "7", "filtros": {"tribunal": "STJ", "tipo": "sumula"}}}`. Para texto livre, pesquise decisões. O limite é 10 e não há cursor. Canceladas ficam incluídas e marcadas por padrão (incluir_canceladas); a vinculatividade depende do registro. Status de precedente: só `status_confirmado: true` confirma vigente, cancelado, superado ou revogado. Com `false`, ausente ou `status_vigencia: "desconhecida"`, escreva «status não confirmado» com o motivo (`status_motivo`), mantenha o precedente e mande conferir no tribunal emissor; nunca o dê como vigente nem cancelado, e não passe status entre espécies de mesmo número (Súmula N e OJ N). Detalhes em references/campos-e-trust.md.
-- Pesquisar conteúdo editorial: pesquisar_informativos exige busca.tribunal (STF ou STJ) e aceita consulta e filtros de ramo, ano ou numero_informativo. O padrão é 20 notas, com limite de 1 a 50. Para continuar, repita o recorte e a quantidade com page_info.next_cursor em busca.cursor; pare na quantidade pedida. A janela recuperada cobre até três páginas, limitada a 50 notas, e seu fim não prova fim do acervo. Informativo não substitui o acórdão nem prova vinculatividade.
+- Pesquisar conteúdo editorial: pesquisar_informativos exige busca.tribunal (STF ou STJ) e aceita consulta e filtros de ramo, ano, numero_informativo ou processo (o número do caso). O padrão é 20 notas, com limite de 1 a 50. Para continuar, repita o recorte e a quantidade com page_info.next_cursor em busca.cursor; pare na quantidade pedida. A janela recuperada cobre até três páginas, limitada a 50 notas, e seu fim não prova fim do acervo. Informativo não substitui o acórdão nem prova vinculatividade.
 - Ver versões de uma tese: ver_historico_juridico exige busca.id_documento (o entity_id devolvido por uma pesquisa de precedentes). Alterações de normas ficam em consultar_alteracoes_norma.
-- Explorar citações: explorar_relacoes_juridicas, com relacao.modo citacoes (id_documento ou filtros.referencia_normalizada; filtros de sentido, tipo de relação e profundidade de 1 a 3), citantes_dispositivo (quem cita uma norma ou artigo) ou dispositivos_citados (o que um documento cita), sempre com identificadores devolvidos pela busca. Não invente IDs nem converta uma relação em decisão de mérito.
-- Órgãos julgadores de um tribunal (turmas, câmaras, seções), para usar no filtro orgao_julgador: consultar_orgaos_julgadores com tribunal (seção «Vocabulário jurídico por operação»). Não é uma busca de decisões.
+- Explorar citações: explorar_relacoes_juridicas, com relacao.modo citacoes (id_documento ou filtros.referencia_normalizada; filtros de sentido, tipo de relação e profundidade de 1 a 3), citantes_dispositivo (quem cita uma norma ou artigo), dispositivos_citados (o que um documento cita) ou grafo_norma (relações de uma norma), sempre com identificadores devolvidos pela busca. Não invente IDs nem converta uma relação em decisão de mérito.
 - Consultar cobertura: use consultar_cobertura_acervo e indique o as_of retornado. Contagem de cobertura não comprova completude nem serving.
 - Abrir painel: chame abrir_painel_iajus apenas se a conexão o listar e o usuário pedir o painel ou houver um resultado profundo existente que deva ser aberto. Abrir o painel não inicia pesquisa.
-- Apresentar síntese (opcional): a chamada a apresentar_sintese transmite o texto da análise ao serviço remoto IAJUS, mesmo sendo uma operação de apresentação. Use somente se a conexão expuser a ferramenta, o host suportar o painel e o usuário tiver autorizado explicitamente o envio desse texto à IAJUS. Se essa autorização ainda não existir, mostre o texto a enviar, explique o destino e peça autorização antes da chamada. Um pedido de pesquisa, verificação de citações ou abertura do painel não autoriza por si só essa transmissão. Sem autorização, ou se o usuário recusar, não chame apresentar_sintese e entregue a análise normalmente no chat. Quando autorizado, envie somente o texto aprovado (até 8.192 bytes UTF-8) e, se útil, até 20 entity_ids de decisões BR retornadas na pesquisa. Use o entity_id real; não use unit_id, consulta_id ou query_id e não peça ao usuário que digite IDs. O corpus valida os metadados e descarta IDs indisponíveis; referências localizadas não confirmam mérito nem citações. A tool não pesquisa, inicia Lex, chama modelo nem lê o histórico do host. O painel só auxilia a apresentação.
+- Apresentar síntese (opcional): apresentar_sintese transmite o texto da análise ao serviço remoto IAJUS. Só chame se a ferramenta estiver listada, o host mostrar o painel e o usuário tiver autorizado explicitamente esse envio; pedido de pesquisa ou de painel não é autorização. Sem ela, entregue a análise no chat. Antes de chamar, leia references/painel-e-sintese.md.
 
-Cite apenas registros, links, trechos e estados que o retorno realmente trouxer. Diferencie zero medido, erro, timeout, indisponibilidade e resultado parcial conforme os campos retornados. Consulte references/campos-e-trust.md para tratar campos de autoridade.
+## Como citar
+
+Para cada decisão: tribunal, classe e número, órgão julgador, relator, data do julgamento e o link que veio no retorno; omita o que não veio. Entre aspas, só texto lido nesta conversa, dizendo se é da ementa ou do inteiro teor. Cite apenas registros, links, trechos e estados que o retorno realmente trouxer. Diferencie zero medido, erro, timeout, indisponibilidade e resultado parcial conforme os campos retornados. Consulte references/campos-e-trust.md para tratar campos de autoridade.
 
 ## Planos e limites
 
-O acesso segue o plano da conta IAJUS. O plano Gratuito inclui pesquisa assistida no IAJUS Studio, dentro dos créditos disponíveis. A pesquisa profunda está disponível a partir do Essencial. Consulte os planos, a cobertura e os limites em https://iajus.com.br/planos. Raio-X, Bisturi e Agentes Oráculos Jurídicos estão em liberação gradual. Antes de indicar esses recursos, confira o acesso da conta.
+O plano Gratuito tem limite semanal de buscas; a pesquisa Lex usa os créditos do Lex da conta. A cobertura e os limites de cada plano estão em https://iajus.com.br/planos.
 
-- Aviso `codigo` `plan_quota_exhausted`: acabaram os créditos de busca do plano da conta, que não são os créditos do Lex. Repita ao usuário a mensagem do servidor e ofereça o link dos planos. Não repita a mesma busca, nem por outra ferramenta ou outra chave.
-- Aviso `codigo` `plan_court_not_included` (ou `plan_legislation_not_included`, para legislação), ou um `notice` que liste órgãos excluídos: o plano da conta não alcança essas fontes, o que não envolve os créditos do Lex. Repita ao usuário a mensagem do servidor e não repita a mesma busca. Diga que a cobertura de cada plano está na página de planos e nomeie os órgãos excluídos que o retorno indicar. A busca não cobriu esses órgãos: nunca apresente o resultado como cobertura deles nem diga «não está no acervo» ou «sem decisões» sobre eles. Para ampliar o alcance, ofereça o link dos planos.
+- Aviso `codigo` `plan_quota_exhausted`: acabaram as buscas do plano da conta neste período, que não são os créditos do Lex. Repita ao usuário a mensagem do servidor, com o momento da renovação, e não repita a mesma busca, nem por outra ferramenta ou outra chave.
+- Aviso `codigo` `plan_court_not_included` (ou `plan_legislation_not_included`, para legislação), ou um `notice` que liste órgãos excluídos: o plano da conta não alcança essas fontes, o que não envolve os créditos do Lex. Repita ao usuário a mensagem do servidor, nomeie os órgãos excluídos que o retorno indicar e não repita a mesma busca. A busca não cobriu esses órgãos: nunca diga «não está no acervo» nem «sem decisões» sobre eles.
+- Acesso negado ou código desconhecido: repita a mensagem do servidor, sem deduzir o motivo, e pare. Uma recusa não é resultado jurídico nem ocasião para vender plano.

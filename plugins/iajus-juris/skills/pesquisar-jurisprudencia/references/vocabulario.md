@@ -1,0 +1,10 @@
+# Vocabulário jurídico por operação
+
+Cada uma destas ferramentas faz uma operação de vocabulário, com campos planos. Servem para descobrir o valor certo de um filtro antes de pesquisar_decisoes. Não pesquisam nem abrem decisões, não classificam texto novo e não mostram rótulos atribuídos a um documento.
+
+- consultar_ontologia_ojbu (formato markdown ou json; ramo opcional): resolve sigla de ramo, tema transversal ou código TPU para ojbu_l1, ojbu_l2, ojbu_l3 ou tema_transversal da modalidade ontologia (references/ontologia-ojbu.md). Sem ramo devolve a ontologia inteira; quando já se sabe a área, informe ramo.
+- consultar_regras_classificacao (secao opcional: protocolo, desempate, temas, schema ou exemplos): explica como a classificação OJBU decide, para conferir ou justificar um rótulo; sem secao devolve todas.
+- consultar_tipo_documental (tipo; numero e ano opcionais, e ano exige numero): dá a família e sugestões de ramo de um tipo como LEI, SUM ou PEC. Tipo desconhecido volta com nota e família presumida: é presunção, não confirmação.
+- consultar_orgaos_julgadores (tribunal; trecho_nome e limite opcionais): lista turmas, câmaras e seções, das mais às menos frequentes, para preencher orgao_julgador em pesquisar_decisoes. O padrão é 50 e o máximo 200; use trecho_nome para estreitar.
+
+Leia notas, recusas e limites do retorno. Entrada recusada (entrada_invalida) é campo ausente ou fora da faixa, como ano sem numero: corrija e repita. Resultado vazio diz só que o vocabulário não tem aquela chave neste recorte: confira a grafia, a sigla ou o tribunal e não invente código nem órgão; não conclua que o assunto, o tipo ou o órgão não existe no corpus. A lista de órgãos até o limite não é o rol completo do tribunal.

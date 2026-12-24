@@ -31,7 +31,11 @@ Para Portugal, o repositório correto é `https://github.com/rafaelob/iajus-plug
 
 - **Pesquisa de jurisprudência:** encontre súmulas, temas de repercussão geral, repetitivos e decisões. Use busca híbrida, semântica ou por número CNJ conforme a consulta. Se faltar o trecho ou o link oficial, indique qual evidência falta e afirme apenas o que as fontes consultadas sustentam.
 - **Pesquisa de legislação:** consulte normas federais, estaduais e municipais e o histórico de alterações quando disponível. Confira datas e vigência na fonte oficial.
-- **Panorama do corpus**: quanto a base cobre por tribunal e a faixa de anos de cada acervo, servido do read-model com carimbo de atualização.
+- **Leitura do texto:** abra a decisão, a norma ou o artigo, procure uma frase dentro dele e cite o trecho com o link da fonte.
+- **Projetos na Câmara dos Deputados:** veja a situação e o andamento de um projeto, lidos na hora na fonte oficial. O Senado não é coberto.
+- **Pesquisa Lex:** peça uma pesquisa completa, em que o Lex busca, lê e confere as fontes. Usa os créditos do Lex da conta.
+- **Limites às claras:** se a busca não terminou ou há mais resultados, o assistente diz o que faltou e continua a mesma busca, sem concluir que nada existe.
+- **Panorama do corpus:** quanto a base cobre por tribunal e por período, com a data da medição.
 - **Skills prontas** que ensinam o assistente o método de pesquisa jurídica e **subagentes especializados**: pesquisador, elaborador de tese, refutador de tese (advogado do diabo), precedentes vinculantes, dossiê de processo, especialista em legislação, memorialista e conferente de citações. Claude Code e Cowork carregam `agents/*.md` quando o plugin está instalado e carregado nessas superfícies; o chat do claude.ai ignora esses arquivos ([matriz oficial da Anthropic](https://claude.com/docs/plugins/platform-support), consultada em 2026-10-09).
 
 ## Instalar
@@ -95,11 +99,10 @@ Crie a sua conta em [iajus.com.br](https://iajus.com.br). A autenticação padr�
 
 ## Planos e limites
 
-O acesso segue o plano da conta IAJUS: Gratuito, Essencial, Pro, Max, Equipe (3 a 12 pessoas) e Empresarial. Planos e valores: [iajus.com.br/planos](https://iajus.com.br/planos).
+O plano Gratuito tem limite semanal de buscas; a pesquisa Lex usa os créditos do Lex da conta. A cobertura e os limites de cada plano estão em [iajus.com.br/planos](https://iajus.com.br/planos).
 
-- **Gratuito:** inclui pesquisa assistida no IAJUS Studio dentro dos créditos disponíveis. Consultas e créditos têm saldos semanais separados. A pesquisa profunda está disponível a partir do Essencial.
-- **Raio-X, Bisturi e Agentes Oráculos Jurídicos** são recursos experimentais do IAJUS Studio. Consulte os planos elegíveis e confira na sua conta quais recursos já foram liberados.
-- Ao atingir o limite semanal (`plan_quota_exhausted`), o assistente explica o limite e a renovação e indica a página de planos. Para órgão fora do plano (`plan_court_not_included`), ele diz quais órgãos o Gratuito cobre e não apresenta a busca como cobertura dos demais.
+- Quando as buscas do plano acabam (`plan_quota_exhausted`), o assistente repete a mensagem do servidor, com o momento da renovação, e não tenta de novo.
+- Para um órgão fora do plano (`plan_court_not_included`), ele diz quais ficaram de fora, quando o retorno os traz, e não apresenta a busca como cobertura deles.
 
 ## Suporte
 

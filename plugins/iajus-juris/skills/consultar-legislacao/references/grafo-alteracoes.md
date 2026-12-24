@@ -3,7 +3,7 @@
 Escolha ferramentas pelo propósito e pelo schema listado nesta conexão:
 
 - consultar_alteracoes_norma, com numero, tipo e ano, consulta eventos registrados para a identidade da norma federal. O resultado pode indicar que a fonte/executor não oferece histórico para aquele item.
-- explorar_relacoes_juridicas com relacao.modo grafo_norma consulta relações do grafo para a norma indicada.
+- explorar_relacoes_juridicas com relacao.modo grafo_norma consulta relações do grafo para a norma indicada. Vem em páginas: repita com filtros.page igual ao next_page devolvido, até next_page nulo. Se identidade.estado vier nao_resolvida, a norma não foi identificada: isso não é uma norma sem relações.
 - pesquisar_artigos pode localizar dispositivos. Use o id_dispositivo devolvido para ler_documento com leitura.modo dispositivo.
 - ler_documento com leitura.modo texto_norma lê o texto pela identidade normativa aceita; observe formato, limites, versão e recorte devolvidos.
 
