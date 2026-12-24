@@ -7,7 +7,7 @@ O código e as skills deste pacote são licenciados sob Apache-2.0. Consulte [`L
 A licença deste pacote cobre apenas os arquivos do próprio pacote. O servidor MCP IAJUS, suas APIs, as fontes e o corpus jurídico por trás dele são proprietários da Celeris Juris Tecnologia e Inteligência Jurídica LTDA e não são licenciados por este pacote. O acesso segue os planos, a autenticação, os limites e os termos IAJUS.
 
 Plugin Codex que entrega as **6 skills** jurídicas IAJUS e conecta ao endpoint
-MCP único `https://mcp.iajus.com.br/mcp` (ferramentas de pesquisa de decisões, precedentes, normas e artigos, leitura de documentos, relações, vocabulário, cobertura e fonte oficial, mais a pesquisa Lex, conforme o plano da conta). Ele cobre a mesma família
+MCP único `https://mcp.iajus.com.br/mcp` (ferramentas de pesquisa de decisões, precedentes, normas e artigos, leitura de documentos, relações, vocabulário, cobertura, fonte oficial e tramitação na Câmara dos Deputados, mais a pesquisa Lex, conforme o plano da conta). Ele cobre a mesma família
 funcional do plugin Claude Code `iajus-juris`,
 mas mantém instruções próprias para Codex/OpenAI; os pacotes não precisam ser
 byte-idênticos. Ambos usam o mesmo MCP remoto. Autentica por **OAuth 2.1** (login no
@@ -106,8 +106,8 @@ vez por superfície). O passo a passo completo está no README do plugin Claude 
 - **O que a IAJUS guarda no servidor:** nas ferramentas de consulta ao acervo (decisões,
   precedentes, normas, documentos), o texto da consulta pode ser armazenado após um filtro
   automático de dados pessoais e credenciais. Esse filtro não garante anonimização. Também
-  ficam registros de uso (ferramenta, recortes como tribunal e ano, data, hora e resultado). Na busca
-  semântica, o texto pode ser enviado a provedores externos de embeddings (OpenAI ou Google)
+  ficam registros de uso (ferramenta, recortes como tribunal e ano, data, hora e resultado). Nas buscas
+  híbrida e semântica, o texto pode ser enviado a provedores externos de embeddings (OpenAI ou Google)
   apenas para gerar o vetor de busca. Na pesquisa Lex (`pesquisa_juridica_lex` e
   `pesquisa_profunda_lex`) a conversa é guardada: consulta, contexto, restrições e resposta
   ficam em histórico próprio do canal MCP e plugin, separado do Studio, ligado à sua conta e
@@ -130,11 +130,13 @@ A skill `pesquisa-juridica-lex` usa a pesquisa comum (`pesquisa_juridica_lex`) o
 
 As duas pesquisas usam os créditos do Lex da conta, os mesmos em todos os assistentes e clientes conectados à mesma conta (os do dia renovam à meia-noite; os da semana, na segunda-feira à meia-noite, horário de Brasília). Vale o que o servidor devolve em `limites` (se há créditos no dia e na semana), quando o devolve; sem `limites`, a skill não estima a disponibilidade. Ao usuário, a skill fala só em créditos, sem números de uso, limite, saldo ou preço. Depois de uma recusa por créditos a skill não repete a chamada: repete a mensagem da recusa e oferece as ferramentas de corpus, que não usam créditos.
 
+## Quando a busca vem incompleta
+
+O assistente diz o que veio e o que faltou, e continua a mesma busca quando a IAJUS indica que há mais resultados. Uma busca que não terminou nunca vira «não existe». Uma pesquisa Lex longa continua a mesma até terminar; não é iniciada de novo.
+
 ## Planos e limites
 
-O acesso segue o plano da conta IAJUS: Gratuito, Essencial, Pro, Max, Equipe (3 a 12 pessoas) e Empresarial. Planos e valores: <https://iajus.com.br/planos>.
+O plano Gratuito tem limite semanal de buscas; a pesquisa Lex usa os créditos do Lex da conta. A cobertura e os limites de cada plano estão em <https://iajus.com.br/planos>.
 
-- **Gratuito:** inclui pesquisa assistida no IAJUS Studio dentro dos créditos disponíveis. Consultas e créditos têm saldos semanais separados. A pesquisa profunda está disponível a partir do Essencial.
-- **Raio-X, Bisturi e Agentes Oráculos Jurídicos** são recursos experimentais do IAJUS Studio. Consulte os planos elegíveis e confira na sua conta quais recursos já foram liberados.
-- **`plan_quota_exhausted`:** o limite semanal do plano foi atingido. O assistente explica o limite, informa a renovação quando o retorno a traz e indica a página de planos.
-- **`plan_court_not_included`** (ou um `notice` com órgãos excluídos): a busca não cobriu os órgãos fora do plano. O assistente diz quais órgãos o Gratuito cobre e não apresenta o resultado como cobertura dos demais.
+- **`plan_quota_exhausted`:** acabaram as buscas do plano neste período. O assistente repete a mensagem do servidor, com o momento da renovação, e não tenta de novo.
+- **`plan_court_not_included`** (ou um `notice` com órgãos excluídos): a busca não cobriu os órgãos fora do plano. O assistente diz quais ficaram de fora, quando o retorno os traz, e não apresenta o resultado como cobertura deles.

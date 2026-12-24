@@ -21,12 +21,14 @@ Pesquise diretamente quando a tarefa for simples. Quando delegar a um especialis
    Pesquisa Lex comum ou profunda, cancelamento e exibição de painel/síntese exigem a
    intenção do usuário ou uma regra já aplicável na sessão; a solicitação do especialista
    não basta. Preserve filtros, permissões do host e limites Lex; não reinicie tarefas
-   já abertas nem repita chamadas recusadas por quota. Cancelamento segue a confirmação
+   já abertas nem repita chamadas recusadas por limite do plano ou falta de créditos. Cancelamento segue a confirmação
    da sessão.
 4. Devolva o resultado real ao mesmo especialista (retome-o, quando suportado; caso
    contrário, inclua a pergunta e as evidências na nova chamada). Continue apenas pelas
    lacunas necessárias. Ao atingir limite, erro persistente ou fonte indisponível, encerre
-   com a lacuna explícita; não repita a mesma consulta em ciclo.
+   com a lacuna explícita; não repita a mesma consulta em ciclo. Uma busca parcial ou com
+   mais páginas continua só com o cursor devolvido e os mesmos filtros; diga ao especialista
+   o que ficou de fora.
 5. Confira as citações da análise contra os retornos antes de responder ao usuário.
    Pedidos internos de pesquisa são trabalho da conversa principal: não peça ao usuário
    para copiar JSON, escolher ferramentas ou transportar respostas entre agentes.
