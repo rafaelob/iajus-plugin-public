@@ -9,10 +9,11 @@ Se a conexão retornar 401 ou pedir autenticação, oriente a reconexão no Anti
 
 Use somente as ferramentas de cobertura listadas nesta conexão. O retorno descreve a medição do leitor; não certifica completude, fonte ao vivo, direito de leitura integral ou serving em produção.
 
-Para consultar a cobertura geral, use consultar_cobertura_acervo. secao aceita tudo (padrão), familias, contadores, orgaos, qualificadas ou legislacao. familia (jurisprudencia, legislacao ou doutrina) só vale com secao orgaos. O campo limite corta linhas de ranking nas seções tudo e orgaos; não reduz totais. Para o mapa de fontes normativas, use consultar_cobertura_legislacao, com esfera (federal, estadual ou municipal) e uf opcionais; federal não aceita uf. O mapa cadastrado não equivale a número de documentos consultáveis.
+Para consultar a cobertura geral, use consultar_cobertura_acervo. secao aceita tudo (padrão), familias, contadores, orgaos, qualificadas, legislacao ou matriz. familia (jurisprudencia, legislacao ou doutrina) só vale com secao orgaos. O campo limite corta linhas de ranking nas seções tudo e orgaos; não reduz totais. Para saber o que há de um tribunal num mês, use secao matriz com tribunal e mes_julgamento (AAAA-MM). Para o mapa de fontes normativas, use consultar_cobertura_legislacao, com esfera (federal, estadual ou municipal) e uf opcionais; federal não aceita uf. O mapa cadastrado não equivale a número de documentos consultáveis.
 
 ```text
 consultar_cobertura_acervo     {"secao": "orgaos", "familia": "jurisprudencia", "limite": 20}
+consultar_cobertura_acervo     {"secao": "matriz", "tribunal": "STJ", "mes_julgamento": "2024-03"}
 consultar_cobertura_legislacao {"esfera": "estadual", "uf": "SP"}
 ```
 
@@ -22,4 +23,4 @@ Normalmente uma chamada resolve o panorama. Chamadas adicionais só para recorta
 
 ## Planos e limites
 
-O acesso segue o plano da conta IAJUS; planos e valores: https://iajus.com.br/planos. A cobertura do acervo não é a cobertura do plano: o plano da conta pode cobrir menos órgãos que o acervo, então não apresente a cobertura do acervo como o que a conta do usuário alcança. Se uma ferramenta retornar o aviso `codigo` `plan_quota_exhausted`, acabaram os créditos de busca do plano da conta, que não são os créditos do Lex: repita ao usuário a mensagem do servidor, ofereça o link dos planos e não repita a mesma busca.
+O plano Gratuito tem limite semanal de buscas. Planos: https://iajus.com.br/planos. A cobertura do acervo não é a cobertura do plano: o plano da conta pode cobrir menos órgãos que o acervo, então não apresente a cobertura do acervo como o que a conta do usuário alcança. Se uma ferramenta retornar o aviso `codigo` `plan_quota_exhausted`, acabaram as buscas do plano da conta neste período, que não são os créditos do Lex: repita ao usuário a mensagem do servidor e não repita a mesma busca.

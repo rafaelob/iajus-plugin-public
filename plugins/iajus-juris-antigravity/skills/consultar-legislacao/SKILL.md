@@ -1,6 +1,6 @@
 ---
 name: consultar-legislacao
-description: Pesquisa, lê e confere normas brasileiras. Use para texto de lei, dispositivo, identificação normativa, vigência ou alterações; legislação estadual e municipal tem skill própria.
+description: Pesquisa, lê e confere normas brasileiras. Use para texto de lei, dispositivo, identificação normativa, vigência, alterações ou tramitação de projeto na Câmara; legislação estadual e municipal tem skill própria.
 ---
 
 # Consultar legislação brasileira
@@ -9,6 +9,21 @@ Se a conexão retornar 401 ou pedir autenticação, oriente a reconexão no Anti
 
 Use apenas ferramentas e schemas listados nesta conexão. Os schemas são fechados: envie só os campos do ramo escolhido. Se a rota necessária não estiver disponível, informe isso sem presumir outro nome.
 
+## A busca terminou? Continue ou avise
+
+Leia error_code, busca_status, busca_motivos e filtros_ignorados antes de responder.
+
+| Sinal | O que fazer |
+|---|---|
+| parcial | Uma parte não terminou. Use o que veio, diga o que faltou e não conclua que a norma não existe. |
+| completa, com janela_limitada ou paginacao em busca_motivos | Há mais para ver: continue com page_info.next_cursor (ou next_offset, na leitura) ou refine o recorte. |
+| incompleta, falha ou timeout | A busca não terminou. Repita uma vez com recorte mais estreito; se persistir, diga que FALHOU. |
+| completa com zero resultados | Zero medido neste recorte; não prova que a norma não exista. |
+| rate_limited | A ferramenta não foi executada. Espere o retry_after_ms e repita a mesma chamada uma vez. |
+| cursor recusado ou expirado | Refaça a mesma busca sem cursor, sem contar de novo o que já veio. |
+
+Se o dispositivo pedido não aparecer, diga qual destes casos ocorreu: a fonte não respondeu, a busca não o localizou ou o texto lido por inteiro não o contém. Só o último sustenta que ele não consta daquela norma. Continue só com o cursor que a resposta trouxe e com os mesmos filtros.
+
 ## Normas e dispositivos
 
 Escolha a rota pela intenção, usando-a somente se estiver listada:
@@ -16,7 +31,9 @@ Escolha a rota pela intenção, usando-a somente se estiver listada:
 - pesquisar_normas recebe busca com modo: hibrida, semantica, textual, expressao, ontologia, nome_ou_apelido ou numero. Use só os filtros do ramo selecionado. Esfera e visão normativa aparecem apenas nos ramos nome_ou_apelido e numero; não acrescente filtros por analogia.
 - pesquisar_artigos localiza dispositivos legais, não artigos acadêmicos: busca com consulta opcional e filtros norma (norma_id, como LEI_13709_2018), tipo_unidade, ojbu_l1 e visao_normativa. Devolve até 200 resultados, sem cursor. Use o identificador retornado ao ler um dispositivo.
 - ler_documento recebe leitura. Para texto normativo use modo texto_norma (numero e filtros tipo e ano, obrigatórios); para um dispositivo específico use modo dispositivo com id_dispositivo (o node_id retornado por uma busca).
+- Para achar um termo ou frase dentro de uma norma federal longa sem ler tudo, use ler_documento em modo busca_na_norma (tipo, numero, ano e consulta); com modo_leitura exato, procura a frase literal. Para ver o que há em volta de um artigo, use modo navegacao (id_dispositivo e relacao filhos, irmaos ou ancestrais) e depois leia o escolhido em modo dispositivo. Os dois continuam com next_offset até null.
 - Fonte oficial (identificar uma norma antes de lê-la com ler_documento, alterações, inventário de um ano): localizar_norma_fonte_oficial, consultar_alteracoes_norma e enumerar_normas_federais, uma ferramenta por operação, descritas na seção «Fonte oficial: uma ferramenta por operação».
+- Tramitação de um projeto (projeto de lei, PEC, medida provisória e semelhantes) na Câmara dos Deputados: consultar_tramitacao_proposicao, descrita na seção «Tramitação de proposições».
 - explorar_relacoes_juridicas consulta o grafo de uma norma federal pelo modo grafo_norma e, pelos modos citantes_dispositivo e dispositivos_citados, quem cita um artigo e o que um documento cita; use identificadores devolvidos pela pesquisa.
 - consultar_tipo_documental indica a família e sugestões de ramo de um tipo normativo (como LEI) pelo tipo, número e ano (numero e ano opcionais; ano exige numero).
 
@@ -26,6 +43,8 @@ Exemplos:
 {"busca": {"modo": "numero", "numero": "8112", "filtros": {"tipo": "LEI", "ano": 1990, "esfera": "federal"}}}
 {"leitura": {"modo": "texto_norma", "numero": "8112", "filtros": {"tipo": "LEI", "ano": 1990, "artigo": "117"}}}
 {"leitura": {"modo": "dispositivo", "id_dispositivo": "<node_id devolvido pela pesquisa>"}}
+{"leitura": {"modo": "busca_na_norma", "tipo": "LEI", "numero": "8112", "ano": 1990, "consulta": "acumulação de cargos"}}
+{"leitura": {"modo": "navegacao", "id_dispositivo": "<node_id devolvido pela pesquisa>", "relacao": "filhos"}}
 ```
 
 Fonte oficial, por tema, com localizar_norma_fonte_oficial e campos planos:
@@ -36,9 +55,9 @@ Fonte oficial, por tema, com localizar_norma_fonte_oficial e campos planos:
 
 Na leitura federal, formato texto (o padrão) recorta artigo, artigo_fim e anexo; formato markdown pagina por offset, prosseguindo com next_offset. Estado e município exigem prova temporal do executor, e não há leitura histórica por data. Observe direitos, versão e limites devolvidos.
 
-Em pesquisar_normas, o limite padrão é 20, ajustável de 1 a 100 conforme a quantidade pedida. Híbrida, semântica e ontologia paginam até três páginas, limitadas a 100 resultados (60 com páginas de 20); textual e expressão usam a paginação oferecida pelo executor. Para continuar, repita consulta, filtros e tamanho com page_info.next_cursor em busca.cursor. Pare na quantidade pedida ou sem continuação. Cursor recusado exige reiniciar, sem contar páginas repetidas como novas. Truncamento ou fim da janela não prova fim do acervo; refine o recorte. Nome e número não têm cursor; pesquisar_artigos mantém seu próprio schema.
+Em pesquisar_normas, o limite padrão é 20, ajustável de 1 a 100 conforme a quantidade pedida. Híbrida, semântica e ontologia paginam até três páginas, limitadas a 100 resultados (60 com páginas de 20); textual e expressão usam a paginação oferecida pelo executor. Para continuar, repita consulta, filtros e tamanho com page_info.next_cursor em busca.cursor. Pare na quantidade pedida ou sem continuação. Truncamento ou fim da janela não prova fim do acervo; refine o recorte. Nome e número não têm cursor; pesquisar_artigos mantém seu próprio schema.
 
-Busca híbrida ou semântica de normas pode chamar provedores e atualizar caches, conforme a descrição da ferramenta. Escolha essa modalidade somente quando a pesquisa temática for necessária. Não apresente um resultado indexado como texto oficial se a chamada não retornou esse texto ou link.
+Prefira numero ou nome_ou_apelido quando a norma já é conhecida, textual com a frase para achar palavras exatas e hibrida ou semantica para um tema; nestas duas, o texto da consulta segue a um provedor externo, nomeado na política de privacidade, só para gerar o vetor de busca. Cada resultado traz uf e municipio quando a norma não é federal: confira o ente antes de citar. Não apresente um resultado indexado como texto oficial se a chamada não retornou esse texto ou link.
 
 Leia redação e estado de vigência somente do resultado/fonte retornado. A ausência de um campo de status ou de histórico não prova vigência nem inexistência de alterações. Se não houver resultado medido, falha ou recorte parcial, diga qual limite ocorreu. Nunca retire um filtro para tentar fazer a chamada passar sem autorização do usuário.
 
@@ -65,6 +84,16 @@ A fonte oficial é aberta e pode estar indisponível ou responder em parte. Leia
 
 As ferramentas desta skill não usam créditos do Lex. Se a consulta direta não resolver a pergunta, ofereça ao usuário a pesquisa Lex (skill pesquisa-juridica-lex); não a inicie sem o pedido ou o aceite dele.
 
+## Tramitação de proposições
+
+Quando o usuário perguntar por um projeto (situação atual, andamento, autores, ementa), use consultar_tramitacao_proposicao: ela lê uma proposição da Câmara dos Deputados na fonte oficial, na hora, e devolve identificação, autores, ementa, situação atual com data, links oficiais e os eventos da tramitação, do mais recente ao mais antigo, em páginas por cursor. Não grava nada.
+
+- Informe id_proposicao (como camara:prop:<n>, devolvido por consulta anterior) ou casa, tipo, numero e ano (como camara, PL, número e ano do projeto); nunca os dois. Para continuar, repita os mesmos argumentos com page_info.next_cursor em cursor; se o cursor expirar, a tramitação pode ter mudado: repita sem cursor.
+- Só a Câmara é lida por esta ferramenta. Para o Senado ou outra casa, ela responde fora_de_cobertura: a casa pedida não foi consultada. Relate como limite de cobertura, nunca como zero nem como ausência do projeto.
+- Se a Câmara não responder ou limitar as consultas, nada foi medido: diga isso, repita no máximo uma vez e sugira tentar mais tarde ou abrir o site da Câmara. Não responda a situação de memória.
+- Zero resultado, projeto sem eventos ou o fim da lista não provam que a proposição ou a tramitação não existe.
+- Cite a situação e os eventos com a data e os links oficiais devolvidos; sem link retornado, não o invente. A tramitação não é texto vigente de norma: se o projeto virou lei, identifique a norma com localizar_norma_fonte_oficial.
+
 ## Norma canônica antes da jurisprudência
 
 Em pergunta de direitos, deveres ou regime, busque primeiro a norma canônica pelo número, antes de jurisprudência ou doutrina: pesquisar_normas com busca.modo numero (numero, filtros tipo e ano, e esfera quando conhecida), depois pesquisar_artigos e ler_documento para os dispositivos pertinentes. O lookup por número não depende de ranking; uma busca temática aberta pode não trazer a norma canônica no topo, e nome ou apelido pode não resolver.
@@ -85,4 +114,7 @@ Para mudanças por dispositivo, abra references/grafo-alteracoes.md. Para legisl
 
 ## Planos e limites
 
-O acesso segue o plano da conta IAJUS; planos e valores: https://iajus.com.br/planos. Se uma ferramenta retornar o aviso `codigo` `plan_quota_exhausted`, acabaram os créditos de busca do plano da conta, que não são os créditos do Lex: repita ao usuário a mensagem do servidor, ofereça o link dos planos e não repita a mesma busca.
+O plano Gratuito tem limite semanal de buscas; a pesquisa Lex usa os créditos do Lex da conta. Planos: https://iajus.com.br/planos.
+
+- Aviso `codigo` `plan_quota_exhausted`: acabaram as buscas do plano da conta neste período, que não são os créditos do Lex. Repita ao usuário a mensagem do servidor e não repita a mesma busca.
+- Aviso `codigo` `plan_legislation_not_included`: o plano da conta não alcança essa legislação, o que não envolve os créditos do Lex. Repita ao usuário a mensagem do servidor, não repita a mesma busca e não diga que a norma não existe.
