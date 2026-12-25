@@ -5,6 +5,12 @@ Versões relevantes do plugin público `iajus-juris`. Formato baseado em
 [SemVer](https://semver.org/). O motor de busca e o corpus vivem no MCP remoto
 IAJUS - o plugin é o cliente fino.
 
+## [3.0.69] - 2026-12-25
+
+### Alterado
+
+- O número antigo de acórdão da Câmara Superior de Recursos Fiscais, como «CSRF/01-05.123», é buscado como o usuário o escreveu. O assistente só pede outro número quando a busca não o encontra. Nenhuma ferramenta, rota ou schema muda.
+
 ## [3.0.68] - 2026-12-23
 
 ### Alterado
