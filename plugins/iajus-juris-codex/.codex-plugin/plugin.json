@@ -1,6 +1,6 @@
 {
   "name": "iajus-juris",
-  "version": "3.0.59",
+  "version": "3.0.60",
   "description": "Pesquisa jurídica brasileira pelo MCP remoto IAJUS (https://mcp.iajus.com.br/mcp): jurisprudência, precedentes qualificados e legislação federal, estadual e municipal; busca de decisões em seis modalidades, leitura de normas e decisões, tramitação na Câmara e seis skills. Acesso conforme o plano; o Gratuito tem limite semanal de buscas e a pesquisa Lex usa créditos da conta. Cobertura e limites: página de planos. Citações levam a fontes oficiais quando disponíveis. OAuth 2.1.",
   "author": {
     "name": "Celeris Juris Tecnologia e Inteligência Jurídica LTDA",
