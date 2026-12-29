@@ -50,7 +50,7 @@ A espécie faz parte da citação. Compare a palavra do texto com o campo especi
 | acórdão, ou «a Turma decidiu» | decisão monocrática | DIVERGENTE: decidiu um só julgador. Corrija para «decisão monocrática», com o relator e sem o órgão colegiado. |
 | súmula vinculante ou tema de repercussão geral | súmula comum ou tema repetitivo de mesmo número | Não é o precedente citado: busque a espécie citada, por número e tribunal. Se o texto descreve o outro, DIVERGENTE, com a espécie, o número e o estado certos. |
 | decisão ou tese fixada | informativo ou boletim | DIVERGENTE: é nota editorial. Ache a decisão que ela resume e cite-a pela sua espécie. |
-| sentença ou decisão interlocutória | não servida pela busca | NÃO VERIFICÁVEL. |
+| despacho, sentença ou decisão interlocutória | não servida pela busca | NÃO VERIFICÁVEL. |
 | qualquer uma | sem espécie | «Espécie não informada»; o resto da citação segue conferido. |
 
 Por assunto, sem filtros.tipo, a busca só traz acórdãos. Antes de dar uma decisão como NÃO LOCALIZADA, repita com decisao_monocratica. Como citar cada espécie: references/especies.md de pesquisar-jurisprudencia.

@@ -16,7 +16,7 @@ Remova com `agy plugin uninstall iajus-juris`. O pacote não inclui credenciais.
 
 ## Estado da integração
 
-O número da versão publicada está no manifesto da pasta. Em 28 de dezembro de 2026, o CLI 1.6.4 validou a versão 3.1.2 com `--strict`. A instalação com o CLI só foi registrada com a versão 3.0.28, em 3 de novembro de 2026, num perfil isolado e com o CLI 1.4.10. A autenticação MCP, a pesquisa com a conta IAJUS, a renovação da sessão e a aprovação no marketplace continuam pendentes.
+O número da versão publicada está no manifesto da pasta. Em 28 de dezembro de 2026, o CLI 1.6.4 validou a versão 3.1.3 com `--strict`. A instalação com o CLI só foi registrada com a versão 3.0.28, em 3 de novembro de 2026, num perfil isolado e com o CLI 1.4.10. A autenticação MCP, a pesquisa com a conta IAJUS, a renovação da sessão e a aprovação no marketplace continuam pendentes.
 
 Use apenas as ferramentas realmente descobertas para sua conta e seus schemas. As skills não ampliam o catálogo, não habilitam extensões que o host não suporta e não garantem cobertura integral do acervo. O saldo e os limites são informados pelo serviço.
 

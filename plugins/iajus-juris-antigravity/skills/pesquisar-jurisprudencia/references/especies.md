@@ -14,10 +14,10 @@ Cada registro tem uma espécie, e ela muda o que se pede, o que se lê e como se
 |---|---|---|---|---|
 | Acórdão | não envie filtros.tipo | decisão de um colegiado: turma, câmara, seção ou plenário | ementa, relatório, votos, dispositivo e certidão de julgamento, quando a leitura os listar | tribunal, classe e número, relator, órgão julgador, data do julgamento e publicação |
 | Decisão monocrática | filtros.tipo decisao_monocratica | decisão de um só julgador do tribunal | texto corrido, às vezes com relatório e dispositivo; não há votos, placar nem certidão de julgamento | as palavras «decisão monocrática», tribunal, classe e número, relator e data. Nunca um órgão colegiado, nunca «a Turma decidiu» |
-| Despacho | filtros.tipo despacho, só se o usuário pedir | ato que move o processo e não decide direito | o que a busca trouxe e o link; ler_documento não o abre | a palavra «despacho», tribunal, número e data; nunca como fundamento |
+| Despacho | não é servido | ato que move o processo e não decide direito | nada | a palavra «despacho», tribunal, número e data; nunca como fundamento |
 | Sentença e decisão interlocutória | não são servidas | decisões do juiz de primeiro grau | nada | a palavra «sentença» ou «decisão interlocutória», tribunal, vara ou juízo, número e data; sem relator e sem órgão colegiado |
 
-Sentença e decisão interlocutória existem e a busca não as serve: diga isso ao usuário, com o aviso da resposta, em vez de «não encontrado». Não ofereça um acórdão no lugar sem dizer que é outra espécie.
+Despacho, sentença e decisão interlocutória existem e a busca não os serve: diga isso ao usuário em vez de «não encontrado». Não ofereça um acórdão no lugar sem dizer que é outra espécie.
 
 No modo cnj, envie filtros.tipo só se o schema da conexão o listar, e leia a espécie de cada linha: o mesmo processo pode ter acórdãos e monocráticas. Se faltar uma espécie, procure-a pelo modo textual, com o número em consulta e o tipo em filtros.
 

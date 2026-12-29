@@ -2,7 +2,7 @@
 
 Pesquise decisões, precedentes, informativos e legislação do Brasil, cada ato pela sua espécie, e confira citações com referências às fontes disponíveis.
 
-Plugin nativo do Google Antigravity, versão 3.1.2. Ele conecta ao servidor MCP remoto IAJUS do Brasil, em https://mcp.iajus.com.br/mcp, e exige uma conta IAJUS. Os resultados trazem a fonte, a data e o link oficial quando disponíveis.
+Plugin nativo do Google Antigravity, versão 3.1.3. Ele conecta ao servidor MCP remoto IAJUS do Brasil, em https://mcp.iajus.com.br/mcp, e exige uma conta IAJUS. Os resultados trazem a fonte, a data e o link oficial quando disponíveis.
 
 ## O que vem no pacote
 
