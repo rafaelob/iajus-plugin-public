@@ -7,10 +7,10 @@ O código e as skills deste pacote são licenciados sob Apache-2.0. Consulte [`L
 A licença deste pacote cobre apenas os arquivos do próprio pacote. O servidor MCP IAJUS, suas APIs, as fontes e o corpus jurídico por trás dele são proprietários da Celeris Juris Tecnologia e Inteligência Jurídica LTDA e não são licenciados por este pacote. O acesso segue os planos, a autenticação, os limites e os termos IAJUS.
 
 Plugin Codex que entrega as **6 skills** jurídicas IAJUS e conecta ao endpoint
-MCP único `https://mcp.iajus.com.br/mcp` (ferramentas de pesquisa de decisões, precedentes, normas e artigos, leitura de documentos, relações, vocabulário, cobertura, fonte oficial e tramitação na Câmara dos Deputados, mais a pesquisa Lex, conforme o plano da conta). Ele cobre a mesma família
-funcional do plugin Claude Code `iajus-juris`,
-mas mantém instruções próprias para Codex/OpenAI; os pacotes não precisam ser
-byte-idênticos. Ambos usam o mesmo MCP remoto. Autentica por **OAuth 2.1** (login no
+MCP único `https://mcp.iajus.com.br/mcp` (ferramentas de pesquisa de decisões, precedentes, informativos, normas e artigos, leitura de documentos, relações, vocabulário, cobertura, fonte oficial e tramitação na Câmara dos Deputados, mais a pesquisa Lex, conforme o plano da conta). Ele cobre a mesma família
+funcional do plugin Claude Code `iajus-juris`; no lugar dos subagentes, a referência
+`roteiros.md` traz o passo a passo de dossiê, linha do tempo de um processo, tese, antítese
+e memorial. Ambos usam o mesmo MCP remoto. Autentica por **OAuth 2.1** (login no
 navegador, refresh automático): o plugin não lê chave nem variável de ambiente da sua
 máquina.
 
@@ -77,8 +77,10 @@ continuam sob controle do cliente e do usuário. O plugin não pré-aprova chama
 - **6 skills** (`./skills/`): `pesquisar-jurisprudencia`, `consultar-legislacao`,
   `consultar-legislacao-estadual`, `corpus-status`, `verificar-citacoes` e `pesquisa-juridica-lex`. Elas cobrem
   tribunais superiores, TJs, TRFs, TRTs, TREs, Tribunais de Contas, Turmas Recursais dos
-  JEFs, administrativo (CARF), legislação federal/estadual/municipal, panorama do corpus e
-  conferência anti-alucinação.
+  JEFs, administrativo (CARF), informativos do STF, do STJ e do TST, boletins do TCU,
+  legislação federal, estadual e municipal, panorama do corpus e conferência de citações.
+  Cada ato é tratado pela sua espécie: precedente qualificado, acórdão, decisão monocrática
+  e conteúdo editorial ficam separados.
 
 > Manifesto do plugin: `.codex-plugin/plugin.json`; manifesto do marketplace:
 > `.agents/plugins/marketplace.json`. OAuth keys do Codex (`oauth_resource`/`scopes`)

@@ -5,6 +5,39 @@ Versões relevantes do plugin público `iajus-juris`. Formato baseado em
 [SemVer](https://semver.org/). O motor de busca e o corpus vivem no MCP remoto
 IAJUS - o plugin é o cliente fino.
 
+## [3.1.2] - 2026-12-28
+
+### Adicionado
+
+- Informativos do TST e boletins de jurisprudência do TCU, além dos informativos do STF e do STJ.
+- Leitura por seção: peça só o voto, a ementa ou o dispositivo, ou todas as vezes em que uma frase aparece na decisão.
+- Quem cita um acórdão, uma norma ou um artigo, com o sentido da citação e o tipo da relação.
+- Doutrina de acesso aberto: como achar e ler a obra.
+- Pesquisa Lex: retomada de uma conversa anterior e conferência das fontes de uma pesquisa já feita.
+
+### Alterado
+
+- As seis skills foram reescritas e ficaram mais curtas. Cada uma atende a um tipo de pedido, e o detalhe está em referências próprias: números de processo, filtros de cada modo e leitura da decisão.
+- Os oito subagentes têm uma tarefa cada um e dizem o que pedem e o que entregam, com as espécies de ato separadas.
+- A descrição do plugin nomeia as espécies de ato que ele pesquisa.
+
+### Removido
+
+- A referência `ontologia-ojbu.md`, cujo texto passou para `vocabulario.md`. Nenhuma ferramenta, rota ou schema muda neste pacote.
+
+## [3.0.70] - 2026-12-28
+
+### Adicionado
+
+- Guia das espécies do ato: como pedir, ler e citar acórdão, decisão monocrática, despacho, sentença, precedente qualificado e conteúdo editorial.
+- Conferência de citações: veredito DIVERGENTE para a citação que existe, mas não é o que o texto diz. Uma decisão monocrática citada como acórdão aparece como erro, com a citação corrigida.
+
+### Alterado
+
+- As respostas separam as decisões por espécie e dizem quais espécies foram pesquisadas. Decisão monocrática não recebe mais órgão colegiado na citação.
+- Os oito especialistas recebem e devolvem o material separado por espécie, e a linha do tempo de um processo diz a espécie de cada ato.
+- O assistente avisa que sentença e decisão interlocutória ainda não são servidas, em vez de dizer que nada foi encontrado. Nenhuma ferramenta, rota ou schema muda neste pacote.
+
 ## [3.0.69] - 2026-12-25
 
 ### Alterado

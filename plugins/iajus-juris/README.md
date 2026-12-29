@@ -16,11 +16,15 @@ Com este plugin, você ganha **skills** que ensinam o agente a pesquisar/citar
 jurisprudência e legislação brasileira **+** o **servidor MCP remoto IAJUS** já
 configurado. Não precisa configurar o MCP na mão.
 
-O corpus reúne acórdãos das famílias: **tribunais superiores**
-(STF/STJ/TST/TSE/STM/TNU), **TJs** (estaduais), **TRFs**, **TRTs**, **TREs**,
-**Tribunais de Contas** (TCU + TCEs), **Turmas Recursais dos JEFs** e
-**jurisprudência administrativa** (CARF) - mais **legislação federal, estadual e
-municipal**.
+O corpus reúne acórdãos, decisões monocráticas e precedentes qualificados das famílias:
+**tribunais superiores** (STF/STJ/TST/TSE/STM/TNU), **TJs** (estaduais), **TRFs**, **TRTs**,
+**TREs**, **Tribunais de Contas** (TCU + TCEs), **Turmas Recursais dos JEFs** e
+**jurisprudência administrativa** (CARF). Reúne também informativos do STF, do STJ e do TST,
+boletins do TCU, doutrina de acesso aberto e **legislação federal, estadual e municipal**.
+
+O assistente trata cada ato pela sua espécie e mantém quatro grupos separados: precedente
+qualificado, acórdão, decisão monocrática e conteúdo editorial. Nenhum deles é citado como
+se fosse outro.
 
 > **Apoio à pesquisa, não aconselhamento jurídico.** As respostas geradas com este plugin
 > são apoio à pesquisa e podem conter erros ou lacunas. Elas não substituem a análise de
@@ -32,13 +36,13 @@ municipal**.
 
 | Componente | Conteúdo |
 |---|---|
-| `skills/pesquisar-jurisprudencia/` | quando e **como** buscar e **citar** acórdãos, súmulas, temas e informativos com `pesquisar_decisoes` (híbrida, semântica, textual, expressão, ontologia e CNJ), `pesquisar_precedentes`, `pesquisar_informativos` e `ler_documento` (todas as famílias: superiores, TJs, TRFs, TRTs, TREs, Tribunais de Contas, Turmas Recursais, administrativo CARF) |
-| `skills/consultar-legislacao/` | como localizar leis e dispositivos **federais** por nome, número ou tema com `pesquisar_normas` e `pesquisar_artigos`, ler o texto com `ler_documento` e identificar e conferir alterações na fonte oficial com `localizar_norma_fonte_oficial`, `consultar_alteracoes_norma` e `enumerar_normas_federais`, e o grafo com `explorar_relacoes_juridicas`; também a tramitação de um projeto na Câmara com `consultar_tramitacao_proposicao` |
-| `skills/consultar-legislacao-estadual/` | como consultar legislação **estadual e municipal** e localizar a fonte oficial quando disponível (UF [+ município] + tipo + número + ano) |
-| `skills/corpus-status/` | o que a base declara AGORA (`consultar_cobertura_acervo` e `consultar_cobertura_legislacao`): por família, tribunal, precedentes e legislação, com `as_of`, limites e estado da medição |
-| `skills/verificar-citacoes/` | confere as citações de um texto (petição, parecer, memorial) contra a fonte oficial: existência, fidelidade e **vigência**, com veredito por citação (CONFIRMADA / DESATUALIZADA / NÃO LOCALIZADA / NÃO VERIFICÁVEL) |
-| `skills/pesquisa-juridica-lex/` | a pesquisa Lex: `pesquisa_juridica_lex` e `pesquisa_profunda_lex`, com `consultar_tarefa_lex` para acompanhar a profunda ou a comum que respondeu `em_execucao`, `cancelar_tarefa_lex` para interromper a profunda, e os créditos do Lex da conta |
-| `agents/` (8 subagentes) | `pesquisador-juris`, `elaborador-tese`, `refutador-tese`, `precedentes-vinculantes`, `processo-juris`, `legislacao-juris`, `memorialista-juris`, `conferente-citacoes`. No Claude Code, cada um se chama `iajus-juris:<nome>`. Claude Code e Cowork carregam `agents/*.md`; o chat do claude.ai usa as skills diretamente ([documentação da Anthropic](https://support.claude.com/en/articles/13837440-use-plugins-in-claude), consultada em 2026-10-14). Os especialistas têm somente `Skill` e `Read`: analisam fontes e solicitam consultas à conversa principal, que usa o MCP conectado. Nenhum agente depende do nome que o host dá ao servidor, recebe Bash ou escreve em disco |
+| `skills/pesquisar-jurisprudencia/` | achar, ler e **citar** decisões, precedentes qualificados, informativos e doutrina de acesso aberto, cada um pela sua espécie, e ver quem cita quem. As referências trazem as formas de número de processo, os filtros de cada modo e a leitura por seção |
+| `skills/consultar-legislacao/` | achar e ler lei e artigo **federais**, por número, nome ou tema, conferir as alterações registradas e quem cita o dispositivo, e acompanhar um projeto na Câmara dos Deputados |
+| `skills/consultar-legislacao-estadual/` | achar e ler norma de um **estado, do Distrito Federal ou de um município**, pela identidade (ente, tipo, número e ano), quando a fonte está disponível |
+| `skills/corpus-status/` | o que há no acervo, por família, tribunal, mês, precedentes e legislação, com a data da medição (`as_of`) |
+| `skills/verificar-citacoes/` | conferir as citações de um texto pronto (petição, parecer, memorial): existência, espécie, trecho e **vigência**, com um veredito por citação (CONFIRMADA / DIVERGENTE / DESATUALIZADA / NÃO LOCALIZADA / NÃO VERIFICÁVEL) |
+| `skills/pesquisa-juridica-lex/` | pedir ao Lex uma pesquisa completa, comum ou profunda, acompanhar a que está em andamento, retomar uma conversa anterior e conferir as fontes de uma pesquisa feita, com os créditos do Lex da conta |
+| `agents/` (8 subagentes) | um trabalho cada um; veja «Subagentes» abaixo |
 | `.mcp.json` | servidor `iajus` (streamable-HTTP) autenticado por **OAuth 2.1** (`oauth.scopes` = `openid email offline_access`) |
 
 As skills são model-invoked: o Claude as usa sozinho quando a tarefa pede
@@ -50,25 +54,39 @@ Claude Code, após instalar/habilitar, rode `/reload-plugins`.
 `Skill` permite carregar outras skills disponíveis. Os bloqueios e as aprovações do host
 continuam valendo. Disponibilize à sessão somente os diretórios pertinentes ao trabalho.
 
-Os especialistas preservam os oito métodos de trabalho. A conversa principal consulta
-a IAJUS, entrega os resultados ao especialista e atende às lacunas de pesquisa necessárias,
-sem pedir ao usuário que transporte dados entre agentes. A pesquisa simples continua
-direta pelas seis skills. Esse fluxo evita a incompatibilidade entre nomes MCP do Claude
-Code e do Cowork sem liberar ferramentas de outros servidores aos especialistas.
-Leia o [fluxo de pesquisa com especialistas](skills/pesquisar-jurisprudencia/references/coordenacao-agentes.md).
+### Subagentes
+
+| Subagente | Quando chamar | O que devolve |
+|---|---|---|
+| `pesquisador-juris` | tema que pede mais de uma busca | dossiê com blocos por espécie de ato |
+| `precedentes-vinculantes` | tese fixada, súmula, tema, IRDR, IAC | quadro de precedentes com o estado de cada um |
+| `processo-juris` | as decisões de um processo que estão no acervo | linha do tempo, um ato por linha |
+| `legislacao-juris` | norma, artigo, alteração ou projeto de lei | texto lido, vigência e limites |
+| `conferente-citacoes` | citações de um texto pronto | um veredito por citação |
+| `elaborador-tese` | construir uma tese | tese, fundamentos e pontos fracos |
+| `refutador-tese` | atacar uma tese pronta | objeções e conclusão |
+| `memorialista-juris` | escrever a peça com fontes já lidas | memorial, parecer ou nota |
+
+No Claude Code, cada um se chama `iajus-juris:<nome>`. Claude Code e Cowork carregam
+`agents/*.md`; o chat do claude.ai usa as skills diretamente
+([documentação da Anthropic](https://support.claude.com/en/articles/13837440-use-plugins-in-claude),
+consultada em 2026-10-14). Eles têm somente `Skill` e `Read`: analisam as fontes e pedem o que
+falta à conversa principal, que faz as consultas pelo MCP conectado. Nenhum recebe Bash,
+escreve em disco ou depende do nome que o host dá ao servidor. A pesquisa simples segue
+direta pelas skills. Leia o [fluxo com os especialistas](skills/pesquisar-jurisprudencia/references/coordenacao-agentes.md).
 
 ### Ferramentas do MCP
 
 | Tool | Para quê |
 |---|---|
-| `pesquisar_decisoes` | decisões colegiadas (monocráticas e despachos quando pedidos) e doutrina de acesso aberto, por `busca.modo`: `hibrida` (significado + texto, fusão RRF), `semantica`, `textual` (termos, frase exata), `expressao` (regex POSIX), `ontologia` (ramo OJBU) e `cnj` (número de processo, exato ou por componentes) |
+| `pesquisar_decisoes` | acórdãos (decisões monocráticas e despachos quando pedidos) e doutrina de acesso aberto, por `busca.modo`: `hibrida` (significado e texto), `semantica`, `textual` (termos, frase exata), `expressao` (regex POSIX), `ontologia` (ramo OJBU) e `cnj` (número de processo, inteiro ou por componentes) |
 | `pesquisar_precedentes` | súmulas, súmulas vinculantes, temas, IRDR, IAC, OJ e precedentes normativos, por número ou matéria; canceladas saem marcadas quando comprovadas; sem prova, «status não confirmado» |
 | `ver_historico_juridico` | versões de redação e eventos de um precedente, pelo `id_documento` da pesquisa de precedentes |
-| `pesquisar_informativos` | informativos STF e STJ (conteúdo editorial), por texto, ramo, ano ou edição |
+| `pesquisar_informativos` | informativos do STF, do STJ e do TST e boletins de jurisprudência do TCU (conteúdo editorial), por texto, ano, edição ou processo; por ramo, só STF e STJ |
 | `pesquisar_normas` | legislação por `busca.modo`: híbrida, semântica, textual, expressão, ontologia, nome ou apelido (como CLT) e número |
 | `pesquisar_artigos` | artigos e outros dispositivos legais, por texto, norma, tipo de unidade ou ramo |
-| `ler_documento` | lê uma norma por tipo, número e ano (`texto_norma`), um dispositivo pelo identificador (`dispositivo`) e os vizinhos dele (`navegacao`), um termo dentro de uma norma federal (`busca_na_norma`), o texto de uma decisão pelo `unit_id` (`texto_acordao`) ou uma obra de acesso aberto (`texto_doutrina`) |
-| `explorar_relacoes_juridicas` | citações, quem cita uma norma ou artigo, dispositivos citados por um documento e grafo de alterações de uma norma federal |
+| `ler_documento` | lê uma norma por tipo, número e ano (`texto_norma`), um dispositivo pelo identificador (`dispositivo`) e os vizinhos dele (`navegacao`), um acórdão ou uma decisão monocrática pelo `unit_id` (`texto_acordao`) ou uma obra de acesso aberto (`texto_doutrina`). Também procura dentro do texto, por termos, frase exata ou expressão, na decisão (inteira ou por seção, como voto ou dispositivo), na obra e na norma federal (`busca_na_norma`) |
+| `explorar_relacoes_juridicas` | o que um documento cita e quem o cita, em até três passos, quem cita uma norma ou artigo, os dispositivos citados por um documento e o grafo de alterações de uma norma federal |
 | `consultar_ontologia_ojbu` | ontologia OJBU: ramos, temas transversais e códigos TPU |
 | `consultar_regras_classificacao` | protocolo da classificação OJBU: desempate, temas, schema e exemplos |
 | `consultar_tipo_documental` | família e sugestões de ramo de um tipo documental, como LEI, SUM ou PEC |
@@ -80,8 +98,8 @@ Leia o [fluxo de pesquisa com especialistas](skills/pesquisar-jurisprudencia/ref
 | `enumerar_normas_federais` | normas federais de um tipo e ano, como a fonte as devolve |
 | `consultar_tramitacao_proposicao` | situação e andamento de um projeto na Câmara dos Deputados, lidos na hora na fonte oficial; não cobre o Senado, e se a Câmara não responder o assistente diz que nada foi medido |
 | `pesquisa_juridica_lex`, `pesquisa_profunda_lex` | pesquisa Lex, comum e profunda; a profunda devolve um `consulta_id` acompanhado por `consultar_tarefa_lex` e interrompido por `cancelar_tarefa_lex`; a comum que responde `em_execucao` também é acompanhada por `consultar_tarefa_lex` |
-| `listar_conversas_lex`, `consultar_conversa_lex` | histórico das conversas Lex da conta IAJUS, para retomar uma conversa |
-| `abrir_painel_iajus` | painel opcional; não inicia pesquisa |
+| `listar_conversas_lex`, `consultar_conversa_lex` | histórico das conversas Lex da conta IAJUS, para reler ou continuar uma conversa |
+| `abrir_painel_iajus` | painel opcional; mostra uma pesquisa Lex já feita e confere as fontes dela no acervo atual; não inicia pesquisa |
 | `apresentar_sintese` | apresenta uma síntese já concluída quando o host oferece o painel; exige autorização explícita do usuário para enviar o texto; não pesquisa nem valida citações |
 
 > Cobertura e contagens vêm de `consultar_cobertura_acervo` (skill `corpus-status`) e valem
@@ -98,7 +116,14 @@ ferramenta:
 
 - «Pesquise no STJ, desde 2020, decisões sobre dano moral por vazamento de dados pessoais e
   mostre tribunal, data, número e link de cada uma.» (`pesquisar_decisoes`)
+- «O STJ já decidiu isso em decisão monocrática? Mostre-as à parte dos acórdãos.»
+  (`pesquisar_decisoes`, pela espécie do ato)
+- «Monte a linha do tempo das decisões do REsp 1.604.048/RS, com a espécie de cada uma.»
+  (subagente `processo-juris`)
 - «Localize a Súmula 7 do STJ e informe o estado registrado.» (`pesquisar_precedentes`)
+- «O que os boletins de jurisprudência do TCU dizem sobre dispensa de licitação?»
+  (`pesquisar_informativos`)
+- «Quais acórdãos citam o art. 927 do Código Civil?» (`explorar_relacoes_juridicas`)
 - «Mostre o texto do art. 927 do Código de Processo Civil (Lei 13.105/2015) e as alterações
   registradas na fonte oficial.» (`pesquisar_artigos`, `ler_documento`,
   `consultar_alteracoes_norma`)
@@ -111,6 +136,7 @@ ferramenta:
   (`consultar_cobertura_acervo`)
 - «Faça uma pesquisa Lex comum: o STJ admite dano moral in re ipsa em caso de vazamento de
   dados pessoais?» (`pesquisa_juridica_lex`, que usa os créditos do Lex da conta)
+- «Retome a conversa com o Lex sobre vazamento de dados.» (`listar_conversas_lex`)
 
 ## Solução de problemas
 

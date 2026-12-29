@@ -1,42 +1,37 @@
 ---
 name: consultar-legislacao-estadual
-description: Consulta normas estaduais e municipais brasileiras quando a conexão IAJUS oferece a rota e os filtros territoriais correspondentes. Não presume disponibilidade ao vivo por UF ou município.
+description: Acha e lê lei, decreto ou outra norma de um estado, do Distrito Federal ou de um município do Brasil, quando a conexão oferece a fonte, e mostra o mapa de fontes por UF. Use quando o usuário nomear o estado ou a cidade, ou trouxer uma norma estadual ou municipal. Para lei federal ou busca por tema, use consultar-legislacao.
 ---
 
 # Consultar legislação estadual e municipal
 
-Na conversa principal, execute a pesquisa pelas ferramentas da conexão IAJUS BR. Ao
-delegar a um especialista, leia [coordenação dos agentes](../pesquisar-jurisprudencia/references/coordenacao-agentes.md).
-Se você for o especialista, as consultas abaixo são solicitações ao principal; analise
-somente os resultados recebidos e devolva a lacuna quando faltarem fontes.
+As consultas são feitas na conversa principal, pela conexão IAJUS BR. Para dividir a tarefa com um especialista, leia [coordenação dos agentes](../pesquisar-jurisprudencia/references/coordenacao-agentes.md). Se você é um especialista, analise só o que recebeu e devolva a lacuna quando faltar fonte.
 
-Use somente ferramentas e filtros que a conexão realmente listar. Um mapa cadastral não comprova que a fonte responda agora nem quantos documentos estão servidos.
+Use só as ferramentas e os campos que a conexão listar: os schemas são fechados. Se a rota não estiver listada, diga que está indisponível e não presuma outro nome.
 
-Em pergunta de direitos, deveres ou regime sem indicação do ente, pergunte se é a União, um estado ou um município antes de buscar norma estadual ou municipal; a norma federal canônica está em consultar-legislacao.
+A norma estadual ou municipal se acha pela identidade: tipo, número, ano e ente. Se faltar um deles, peça-o ao usuário; não o invente. Se a pergunta for de direitos, deveres ou regime sem indicar o ente, pergunte se é a União, um estado ou um município.
 
-Ao comparar normas federais, estaduais e municipais, examine a matéria, o território e a competência pertinente, inclusive as regras gerais e locais aplicáveis. Não presuma prevalência apenas pela esfera nem confunda o regime de um ente com o de outro. Se a competência ou a solução de uma colisão não tiver suporte suficiente, exponha a dúvida.
+## Rotas
 
-Não imponha piso temporal para legislação estadual ou municipal. Use ano apenas como identidade ou recorte solicitado; determine vigência pela fonte consultada, nunca pelo ano de publicação.
+- localizar_norma_fonte_oficial identifica a norma: numero, tipo, ano e esfera, mais uf na estadual ou municipio na municipal. A municipal não aceita uf: para «Belo Horizonte, MG», envie só municipio «Belo Horizonte».
+- ler_documento, modo texto_norma, lê o texto pela mesma identidade, com esfera e uf ou municipio em filtros. A leitura de estado e município depende de prova temporal da fonte e pode ser recusada.
+- pesquisar_normas aceita esfera estadual ou municipal só nos modos numero e nome_ou_apelido. O mesmo número existe em vários entes: confira uf e municipio de cada resultado antes de citar.
+- consultar_cobertura_legislacao mostra o mapa cadastrado de fontes, por esfera e uf. O mapa não prova que a fonte responda agora, quantos documentos há nem que a UF esteja completa.
 
-Rotas, quando listadas:
-
-- localizar_norma_fonte_oficial identifica uma norma estadual ou municipal pela identidade exata: numero, esfera, tipo e ano, mais uf (estadual) ou municipio (municipal), todos obrigatórios nessas esferas. A busca por tema (consulta) é só federal; consultar_alteracoes_norma e enumerar_normas_federais também são só federais.
-- ler_documento com leitura.modo texto_norma lê o texto pela identidade: numero e filtros tipo e ano, mais esfera estadual com uf ou esfera municipal com municipio. Estado e município exigem prova temporal do executor.
-- pesquisar_normas aceita esfera estadual ou municipal apenas nos modos nome_ou_apelido e numero. Cada resultado traz uf e municipio: confira o ente antes de citar, porque o mesmo número existe em vários.
-
-Exemplos:
+A busca por tema na fonte oficial, consultar_alteracoes_norma e enumerar_normas_federais são só federais.
 
 ```json
 {"numero": "10177", "esfera": "estadual", "uf": "SP", "tipo": "LEI", "ano": 1998}
 {"leitura": {"modo": "texto_norma", "numero": "10177", "filtros": {"tipo": "LEI", "ano": 1998, "esfera": "estadual", "uf": "SP"}}}
 ```
 
-Aplique UF, município, tipo, número e ano somente nos ramos que o schema aceitar. Se faltar um dado exigido pelo schema, peça-o ao usuário em vez de inventar a identidade.
+## Responder
 
-consultar_cobertura_legislacao mostra o mapa cadastrado de fontes por esfera e UF (esfera e uf opcionais; federal não aceita uf). Isso não prova que uma consulta pontual funcione, que haja documentos servidos ou que a cobertura seja completa. Só descreva disponibilidade, texto, vigência e link oficial que o resultado de uma chamada real confirmar.
-
-Antes de responder, veja se a busca terminou: com busca_status parcial, use o que veio e diga o que faltou; com incompleta, erro, indisponibilidade ou timeout, repita uma vez e, se persistir, diga que a consulta falhou. Em nenhum desses casos diga que a norma não existe. Para continuar, use só o page_info.next_cursor ou o next_offset que a resposta trouxer. Com rate_limited, espere o retry_after_ms e repita a mesma chamada uma vez. Um mapa de adaptadores ou uma resposta vazia sem evidência de consulta não autoriza afirmar que a UF não é coberta.
+- Descreva texto, vigência e link só como a chamada devolveu. O ano de publicação não diz se a norma vige.
+- Ao comparar normas de entes diferentes, examine a matéria, o território e a competência, inclusive as regras gerais. A esfera, sozinha, não decide qual prevalece; se a solução não tiver apoio, exponha a dúvida.
+- Com busca_status parcial, use o que veio e diga o que faltou; continue só com o page_info.next_cursor ou o next_offset devolvido. Com incompleta, erro, indisponibilidade ou timeout, repita uma vez e, se persistir, diga que a consulta falhou. Com rate_limited, espere o retry_after_ms e repita a mesma chamada uma vez.
+- Em nenhum desses casos diga que a norma não existe. Resposta vazia sem prova de consulta também não autoriza dizer que a UF está fora da cobertura.
 
 ## Planos e limites
 
-O plano Gratuito tem limite semanal de buscas; a pesquisa Lex usa os créditos do Lex da conta. Planos: https://iajus.com.br/planos. Se uma ferramenta retornar o aviso `codigo` `plan_quota_exhausted`, acabaram as buscas do plano da conta neste período, que não são os créditos do Lex: repita ao usuário a mensagem do servidor e não repita a mesma busca. Com `codigo` `plan_legislation_not_included`, o plano da conta não alcança essa legislação: repita a mensagem do servidor e não diga que a norma não existe.
+O plano Gratuito tem limite semanal de buscas; a pesquisa Lex usa os créditos do Lex da conta. Planos: https://iajus.com.br/planos. Aviso `codigo` `plan_quota_exhausted`: acabaram as buscas do plano neste período, que não são os créditos do Lex. Aviso `codigo` `plan_legislation_not_included`: a legislação está fora do plano da conta e não foi pesquisada. Nos dois casos, repita ao usuário a mensagem do servidor, não repita a mesma busca e não diga que a norma não existe.

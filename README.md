@@ -1,6 +1,6 @@
 # IAJUS: jurisprudência e legislação brasileira no seu assistente de IA
 
-O plugin **IAJUS** conecta seu assistente à pesquisa de jurisprudência brasileira, precedentes e legislação federal, estadual e municipal. Os resultados incluem links para fontes oficiais quando disponíveis e indicam os limites do acervo. Confira o teor e a vigência na fonte antes de usar uma citação.
+O plugin **IAJUS** conecta seu assistente a decisões, precedentes qualificados, informativos, doutrina de acesso aberto e legislação federal, estadual e municipal do Brasil. Os resultados incluem links para fontes oficiais quando disponíveis e indicam os limites do acervo. Confira o teor e a vigência na fonte antes de usar uma citação.
 
 > Para pesquisar jurisprudência de **Portugal**, consulte o [marketplace do IAJUS PT](https://github.com/rafaelob/iajus-plugin-public-pt).
 
@@ -29,14 +29,18 @@ Para Portugal, o repositório correto é `https://github.com/rafaelob/iajus-plug
 
 ## O que você ganha
 
-- **Pesquisa de jurisprudência:** encontre súmulas, temas de repercussão geral, repetitivos e decisões. Use busca híbrida, semântica ou por número CNJ conforme a consulta. Se faltar o trecho ou o link oficial, indique qual evidência falta e afirme apenas o que as fontes consultadas sustentam.
+- **Pesquisa de jurisprudência:** encontre decisões por assunto, frase exata, padrão de texto, ramo do direito ou número de processo, e súmulas, temas de repercussão geral e repetitivos pelo número ou pela matéria.
+- **Cada ato pela sua espécie:** precedente qualificado, acórdão, decisão monocrática e conteúdo editorial aparecem separados. Uma decisão monocrática não é citada como acórdão.
+- **Informativos:** notas do STF, do STJ e do TST e boletins de jurisprudência do TCU, que ajudam a achar a decisão.
+- **Quem cita quem:** as decisões que citam um acórdão, uma norma ou um artigo, e o que um documento cita.
+- **Conferência de citações:** cole uma peça ou um parecer e receba um veredito para cada citação: confirmada, divergente, desatualizada, não localizada ou não verificável.
 - **Pesquisa de legislação:** consulte normas federais, estaduais e municipais e o histórico de alterações quando disponível. Confira datas e vigência na fonte oficial.
 - **Leitura do texto:** abra a decisão, a norma ou o artigo, procure uma frase dentro dele e cite o trecho com o link da fonte.
 - **Projetos na Câmara dos Deputados:** veja a situação e o andamento de um projeto, lidos na hora na fonte oficial. O Senado não é coberto.
-- **Pesquisa Lex:** peça uma pesquisa completa, em que o Lex busca, lê e confere as fontes. Usa os créditos do Lex da conta.
+- **Pesquisa Lex:** peça uma pesquisa completa, em que o Lex busca, lê e confere as fontes, e retome uma conversa anterior. Usa os créditos do Lex da conta.
 - **Limites às claras:** se a busca não terminou ou há mais resultados, o assistente diz o que faltou e continua a mesma busca, sem concluir que nada existe.
 - **Panorama do corpus:** quanto a base cobre por tribunal e por período, com a data da medição.
-- **Skills prontas** que ensinam o assistente o método de pesquisa jurídica e **subagentes especializados**: pesquisador, elaborador de tese, refutador de tese (advogado do diabo), precedentes vinculantes, dossiê de processo, especialista em legislação, memorialista e conferente de citações. Claude Code e Cowork carregam `agents/*.md` quando o plugin está instalado e carregado nessas superfícies; o chat do claude.ai ignora esses arquivos ([matriz oficial da Anthropic](https://claude.com/docs/plugins/platform-support), consultada em 2026-10-09).
+- **Skills prontas** que ensinam o assistente o método de pesquisa jurídica e **subagentes especializados**: pesquisador, precedentes vinculantes, linha do tempo de processo, legislação, conferente de citações, elaborador de tese, refutador de tese e memorialista. Claude Code e Cowork carregam `agents/*.md` quando o plugin está instalado e carregado nessas superfícies; o chat do claude.ai ignora esses arquivos ([matriz oficial da Anthropic](https://claude.com/docs/plugins/platform-support), consultada em 2026-10-09).
 
 ## Instalar
 
