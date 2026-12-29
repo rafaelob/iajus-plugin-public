@@ -20,9 +20,9 @@ Para trabalhos de mais de uma etapa. Escolha um roteiro, siga as regras da skill
 ## Linha do tempo de um processo
 
 1. Busque pelo número em modo cnj.
-2. Leia a espécie de cada linha. Se faltarem as decisões monocráticas, complete com elas; despachos, só se o usuário pedir. O modo de pedir cada um está em especies.md.
+2. Leia a espécie de cada linha. Se faltarem as decisões monocráticas, complete com elas. O modo de pedir está em especies.md.
 3. Uma linha por ato, na ordem da data: data, espécie, quem decidiu (o órgão no acórdão, o relator na monocrática), resultado se foi lido e link. Ato sem data vai ao fim, marcado «sem data».
-4. Diga que sentença e decisão interlocutória não são servidas e que isto não é o andamento do processo.
+4. Diga que despacho, sentença e decisão interlocutória não são servidos e que isto não é o andamento do processo.
 
 ## Conferência de citações
 
