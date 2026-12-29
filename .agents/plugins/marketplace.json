@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "iajus-juris",
-      "version": "3.1.2",
+      "version": "3.1.3",
       "description": "Pesquisa jurídica brasileira pelo MCP remoto IAJUS (https://mcp.iajus.com.br/mcp): acórdãos, decisões monocráticas, precedentes qualificados, informativos e legislação federal, estadual e municipal, cada ato pela sua espécie. Lê o texto, confere citações, mostra quem cita quem e acompanha projetos na Câmara. Seis skills. O Gratuito tem limite semanal de buscas; a pesquisa Lex usa créditos da conta. Limites na página de planos. Links oficiais quando disponíveis. OAuth 2.1.",
       "source": {
         "source": "local",

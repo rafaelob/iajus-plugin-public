@@ -5,6 +5,13 @@ Versões relevantes do plugin público `iajus-juris`. Formato baseado em
 [SemVer](https://semver.org/). O motor de busca e o corpus vivem no MCP remoto
 IAJUS - o plugin é o cliente fino.
 
+## [3.1.3] - 2026-12-28
+
+### Alterado
+
+- Despacho deixa de aparecer como espécie que se pode pedir: a busca ainda não serve despacho, sentença nem decisão interlocutória, e o assistente diz isso ao usuário em vez de «não encontrado».
+- Privacidade: o README e a skill de legislação usam as palavras da política de privacidade. O texto da consulta passa por modelos de inteligência artificial e por provedores contratados pela IAJUS, em uma cadeia de confiança, e a política diz quem são. Nenhuma ferramenta, rota ou schema muda neste pacote.
+
 ## [3.1.2] - 2026-12-28
 
 ### Adicionado

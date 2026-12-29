@@ -39,7 +39,7 @@ São quatro grupos. Peça cada um pela sua rota e mantenha-os separados na respo
 
 - filtros.tipo leva uma espécie por chamada. Na busca por assunto, sem ele, só vêm acórdãos: para ter também monocráticas, faça outra busca.
 - No modo cnj, envie filtros.tipo só se o schema o listar. Leia a espécie de cada linha: o mesmo processo pode ter acórdãos e monocráticas. Se faltar uma, procure pelo modo textual, com o número em consulta e o tipo em filtros.
-- Despacho vem só quando pedido, e ler_documento não o abre. Sentença e decisão interlocutória não são servidas: a busca volta vazia, com aviso, e isso não é zero.
+- Despacho, sentença e decisão interlocutória ainda não são servidos: a busca volta vazia, e isso não é zero. Diga ao usuário que a espécie não está disponível.
 - Diga a espécie pelo campo especie, quando vier, ou por tipo; sem nenhum, escreva «espécie não informada». Nunca chame de acórdão a decisão de um só julgador.
 
 Como ler e citar cada espécie: references/especies.md.

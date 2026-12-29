@@ -27,6 +27,6 @@ Uma linha por citação: o texto como está, o registro achado com a sua espéci
 - DIVERGENTE: o registro existe e a espécie, um dado ou o conteúdo não é o que o texto diz. Decisão monocrática chamada de acórdão, ou atribuída à Turma, é DIVERGENTE.
 - DESATUALIZADA: há prova de redação ou estado posterior adverso.
 - NÃO LOCALIZADA: busca concluída, com zero medido.
-- NÃO VERIFICÁVEL: erro, limite, retorno parcial, texto não servido, sentença ou decisão interlocutória.
+- NÃO VERIFICÁVEL: erro, limite, retorno parcial, texto não servido, despacho, sentença ou decisão interlocutória.
 
 Feche com a contagem de cada veredito. Cite só o que foi devolvido, com identificador, link, data e estado. Erro, limite ou resultado parcial não prova ausência: diga a lacuna.

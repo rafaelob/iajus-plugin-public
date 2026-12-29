@@ -79,7 +79,7 @@ direta pelas skills. Leia o [fluxo com os especialistas](skills/pesquisar-jurisp
 
 | Tool | Para quê |
 |---|---|
-| `pesquisar_decisoes` | acórdãos (decisões monocráticas e despachos quando pedidos) e doutrina de acesso aberto, por `busca.modo`: `hibrida` (significado e texto), `semantica`, `textual` (termos, frase exata), `expressao` (regex POSIX), `ontologia` (ramo OJBU) e `cnj` (número de processo, inteiro ou por componentes) |
+| `pesquisar_decisoes` | acórdãos (decisões monocráticas quando pedidas) e doutrina de acesso aberto, por `busca.modo`: `hibrida` (significado e texto), `semantica`, `textual` (termos, frase exata), `expressao` (regex POSIX), `ontologia` (ramo OJBU) e `cnj` (número de processo, inteiro ou por componentes) |
 | `pesquisar_precedentes` | súmulas, súmulas vinculantes, temas, IRDR, IAC, OJ e precedentes normativos, por número ou matéria; canceladas saem marcadas quando comprovadas; sem prova, «status não confirmado» |
 | `ver_historico_juridico` | versões de redação e eventos de um precedente, pelo `id_documento` da pesquisa de precedentes |
 | `pesquisar_informativos` | informativos do STF, do STJ e do TST e boletins de jurisprudência do TCU (conteúdo editorial), por texto, ano, edição ou processo; por ramo, só STF e STJ |
@@ -351,15 +351,18 @@ Customizations, Installed MCP Servers, Authenticate. O login OAuth abre no naveg
 - **O que a IAJUS guarda no servidor:** nas ferramentas de consulta ao acervo (decisões,
   precedentes, normas, documentos), o texto da consulta pode ser armazenado após um filtro
   automático de dados pessoais e credenciais. Esse filtro não garante anonimização. Também
-  ficam registros de uso (ferramenta, recortes como tribunal e ano, data, hora e resultado). Nas buscas
-  híbrida e semântica, o texto pode ser enviado a provedores externos de embeddings (OpenAI ou Google)
-  apenas para gerar o vetor de busca. Na pesquisa Lex (`pesquisa_juridica_lex` e
-  `pesquisa_profunda_lex`) a conversa é guardada: consulta, contexto, restrições e resposta
+  ficam registros de uso (ferramenta, recortes como tribunal e ano, data, hora e resultado).
+  Na pesquisa Lex (`pesquisa_juridica_lex` e `pesquisa_profunda_lex`) a conversa é guardada: consulta, contexto, restrições e resposta
   ficam em histórico próprio do canal MCP e plugin, separado do Studio, ligado à sua conta e
   cifrado. A conversa pode ser retomada por 7 dias a partir da criação, sem renovação, e
   continua guardada, sem descarte automático, até você apagar: pelo Studio, apagando o
   histórico inteiro (todos os canais de uma vez; apagar só um canal não alcança estas
   conversas), ou excluindo a conta.
+- **Por onde o texto passa:** o texto da consulta passa por modelos de inteligência artificial e
+  por provedores contratados pela IAJUS: nas buscas híbrida e semântica, para gerar o vetor de busca;
+  na pesquisa Lex, para elaborar a resposta. Eles formam uma cadeia de confiança: cada um recebe só o
+  necessário para prestar o serviço e tem o dever de proteger os dados. A lista deles e o que cada um
+  processa estão na seção 5 da política de privacidade.
 - **Política de privacidade** (LGPD): <https://iajus.com.br/privacidade>. Descreve
   categorias de dados, finalidades, retenção, subprocessadores e direitos do titular.
 - **Termos de uso:** <https://iajus.com.br/termos>.

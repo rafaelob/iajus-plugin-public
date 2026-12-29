@@ -2,7 +2,7 @@
   "name": "iajus",
   "displayName": "IAJUS - Brazilian Legal Research",
   "description": "Brazilian legal research through the hosted IAJUS MCP server: panel rulings, single-judge decisions, qualified precedents, court bulletins, and federal, state, and municipal legislation, each act named by its kind. Reads the text, checks citations, shows who cites whom, and links official sources when available. Includes six legal-research skills, eight specialized agents, and OAuth 2.1 authentication.",
-  "version": "3.1.2",
+  "version": "3.1.3",
   "author": {
     "name": "Celeris Juris Tecnologia e Inteligência Jurídica LTDA",
     "email": "contato@iajus.com.br"
