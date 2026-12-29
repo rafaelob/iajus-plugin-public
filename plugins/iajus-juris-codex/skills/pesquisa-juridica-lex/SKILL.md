@@ -1,104 +1,96 @@
 ---
 name: pesquisa-juridica-lex
-description: Pesquisa jurídica completa com o Lex (pesquisa_juridica_lex e pesquisa_profunda_lex), em que o Lex planeja, busca, lê e confere as fontes e redige a resposta, usando os créditos do Lex da conta. Use quando o usuário pedir pesquisa completa, parecer ou comparação, citar o Lex ou aceitar a oferta da pesquisa Lex, e para retomar uma conversa Lex anterior. Para achar uma decisão, um precedente ou uma norma, ler um documento ou conferir uma citação, use as skills de busca direta.
+description: Pede ao Lex uma pesquisa jurídica completa, comum ou profunda. O Lex planeja, busca, lê, confere as fontes e redige a resposta, com os créditos do Lex da conta. Use quando o usuário pedir pesquisa completa, parecer ou comparação, citar o Lex, aceitar a oferta da pesquisa Lex ou quiser retomar uma conversa Lex anterior. Para achar uma decisão, ler uma norma ou conferir uma citação, use as skills de busca direta.
 allowed-tools: mcp__iajus__pesquisa_juridica_lex, mcp__plugin_iajus-juris_iajus__pesquisa_juridica_lex, mcp__iajus__pesquisa_profunda_lex, mcp__plugin_iajus-juris_iajus__pesquisa_profunda_lex, mcp__iajus__consultar_tarefa_lex, mcp__plugin_iajus-juris_iajus__consultar_tarefa_lex, mcp__iajus__listar_conversas_lex, mcp__plugin_iajus-juris_iajus__listar_conversas_lex, mcp__iajus__consultar_conversa_lex, mcp__plugin_iajus-juris_iajus__consultar_conversa_lex, mcp__iajus__abrir_painel_iajus, mcp__plugin_iajus-juris_iajus__abrir_painel_iajus
 ---
 
-# Pesquisa jurídica com Lex
+# Pesquisa jurídica com o Lex
 
 Se a conexão retornar 401 ou pedir autenticação, oriente a reconexão no host: no ChatGPT, reconectar a IAJUS pelas configurações da conexão; no Codex, executar `codex mcp login iajus` e reiniciar a sessão. Não peça tokens ou senhas no chat. Se uma ferramenta continuar ausente após autenticação, informe a indisponibilidade nesta conexão; não invente alias nem responda o mérito jurídico de memória.
 
+Use cada ferramenta Lex só se estiver listada nesta conexão; se nenhuma estiver, diga que a pesquisa Lex não está disponível, sem inventar outro nome nem imitá-la com várias buscas.
+
 ## Quando usar
 
-pesquisa_juridica_lex e pesquisa_profunda_lex são a pesquisa mais robusta: o Lex planeja, busca, lê e confere as fontes e redige a resposta.
-As duas usam os créditos do Lex da conta; diga isso ao usuário quando o assunto surgir, sem números.
-Use-as só quando o usuário pedir pesquisa completa, parecer ou comparação, citar o Lex ou aceitar a sua oferta.
-Para achar uma decisão, um precedente ou uma norma, ler um documento ou conferir uma citação, use as ferramentas diretas do acervo, que não usam créditos do Lex.
-Se a busca direta não resolver a pergunta, ofereça a pesquisa Lex ao usuário; não a inicie sem o pedido ou o aceite dele.
-Se o servidor avisar que a conta não tem a pesquisa Lex (acesso_negado), não tente de novo por nenhuma ferramenta Lex: diga isso ao usuário e siga com as ferramentas diretas.
-Use cada ferramenta Lex só se ela estiver listada nesta conexão; se não estiver, informe que a rota não está disponível.
-Não prometa Events, análises de peças nem execução automática em segundo plano pelo host.
+- Só com o pedido do usuário (pesquisa completa, parecer, comparação, «pergunte ao Lex») ou com o aceite da sua oferta. A profunda, só quando ele pedir pesquisa profunda ou aceitar a oferta dela.
+- Achar uma decisão, um precedente ou uma norma, ler um documento e conferir uma citação são trabalho das ferramentas diretas, que não usam créditos do Lex. Se elas não resolverem, ofereça a pesquisa Lex.
+- A pesquisa comum e a profunda usam os créditos do Lex da conta. Diga isso quando o assunto surgir, sem números.
+- Não prometa tempo de resposta, análise de peças nem execução automática em segundo plano pelo host.
 
-## Créditos do Lex
-
-A pesquisa comum e a profunda usam os créditos do Lex da conta autenticada, os mesmos em todos os assistentes e clientes conectados à mesma conta; quando acabarem, a ferramenta avisa. Os créditos do dia renovam à meia-noite e os da semana, na segunda-feira à meia-noite (horário de Brasília). Ao usuário, fale só em créditos: nunca números de uso, limite, saldo ou preço. A autoridade é o retorno do servidor, não esta skill.
-
-Quando a resposta trouxer `limites`, `dia.quota_state` e `semana.quota_state` dizem o estado do contador desta pesquisa (comum ou profunda), não o saldo de créditos do Lex: `esgotado` diz que esta pesquisa não aceita outra até a renovação; `ok` não promete créditos, porque a conta os divide com o Studio. Se a operação foi recusada por falta de créditos, explique a recusa mesmo com `ok`. Consultar uma pesquisa (consultar_tarefa_lex) não consome créditos do Lex. Pedir o cancelamento não o confirma: só o afirme se o servidor informar o estado terminal `cancelada`, e não prometa devolução de créditos. Não inicie outra pesquisa só para verificar o estado.
-
-**Depois de uma recusa por créditos (`quota_esgotada`), mantenha o pedido encerrado**, inclusive se outra `chave_idempotencia` estiver disponível. Repita ao usuário a mensagem da recusa, que diz que os créditos do Lex acabaram e quando renovam; não acrescente números nem datas. Você pode oferecer buscas diretas ao acervo com `pesquisar_decisoes`, `pesquisar_precedentes` ou `pesquisar_normas`, que não usam créditos do Lex e seguem o limite de buscas do plano.
-
-## Planos e limites
-
-A pesquisa Lex usa os créditos do Lex da conta. As buscas diretas seguem o plano; o plano Gratuito tem limite semanal de buscas. Planos: https://iajus.com.br/planos. Se a pesquisa profunda for recusada por causa do plano, repita o motivo informado pelo servidor.
-
-- Aviso `codigo` `plan_quota_exhausted` (das buscas diretas, distinto de `quota_esgotada`, da pesquisa Lex): acabaram as buscas do plano da conta neste período, que não são os créditos do Lex. Repita ao usuário a mensagem do servidor e não repita a mesma busca, nem por outra ferramenta ou outra chave.
-- Aviso `codigo` `plan_court_not_included` (ou `plan_legislation_not_included`, para legislação), ou um `notice` que liste órgãos excluídos: o plano da conta não alcança essas fontes, o que não envolve os créditos do Lex. Repita ao usuário a mensagem do servidor, nomeie os órgãos excluídos que o retorno indicar e não repita a mesma busca. A pesquisa não cobriu esses órgãos: nunca diga «não está no acervo» ou «sem decisões» sobre eles.
-
-## Avisos e erros do Lex
-
-| Código | O que fazer |
+| Tarefa | Ferramenta |
 |---|---|
-| em_execucao | A pesquisa continua. Acompanhe a mesma com consultar_tarefa_lex; não inicie outra. |
-| quota_esgotada | Pare e siga a orientação dos créditos acima. |
-| limite_conversa | A conversa chegou ao fim. Diga isso e ofereça começar outra. |
-| fonte_fora_do_plano, recusa_do_plano, acesso_negado | Repita a mensagem do servidor e pare. Não tente por outra ferramenta Lex. |
-| sem_resultado_no_acervo, lacuna_de_cobertura | Não é falha nem prova de que a decisão ou a norma não exista. Repita a mensagem e não repita a mesma pesquisa. |
-| entrada_invalida, entrada_injecao | O pedido não foi aceito. Reformule como a mensagem indicar. |
-| entrada_crise | Mostre ao usuário a mensagem do servidor, sem alterar, antes de qualquer outra coisa. |
-| conflito | A chave já serve a outro pedido, ou a conversa está em uso. Espere a pesquisa em curso ou use chave nova só para um pedido novo. |
-| cancelada | A pesquisa foi interrompida e não há resultado. |
-| indisponivel, tempo_esgotado, execucao_falhou e outros erros | A pesquisa não terminou. Informe a falha, nunca «não encontrado»; repita só se a mensagem disser que pode. |
+| Pesquisa comum | pesquisa_juridica_lex |
+| Pesquisa longa, como tarefa | pesquisa_profunda_lex |
+| Acompanhar uma pesquisa em andamento | consultar_tarefa_lex |
+| Interromper uma pesquisa profunda | cancelar_tarefa_lex |
+| Achar e reler uma conversa anterior | listar_conversas_lex, consultar_conversa_lex |
+| Rever uma pesquisa e conferir as suas fontes | abrir_painel_iajus |
 
-## Pesquisa regular
+## Pesquisa comum
 
-Use pesquisa_juridica_lex. Consulta e chave_idempotencia são obrigatórias; contexto, restricoes e conversa_id são opcionais (aceitam null). A chave tem 8 a 128 caracteres entre letras, dígitos, ponto, sublinhado, dois-pontos e hífen; use uma chave nova e única para cada pesquisa nova.
+consulta e chave_idempotencia são obrigatórias; contexto, restricoes e conversa_id são opcionais.
 
 ```json
 {"consulta": "O STJ admite dano moral in re ipsa em caso de vazamento de dados pessoais?", "chave_idempotencia": "pesq-20261006-0001", "restricoes": "Apenas STJ e STF, de 2020 em diante."}
 ```
 
-Preserve integralmente a pergunta, fatos, limites territoriais/temporais, fontes e demais restrições do usuário. O Lex exclui doutrina por padrão; não acrescente essa restrição à pergunta. Se o usuário pedir doutrina, preserve o pedido e informe a indisponibilidade devolvida pelo serviço: a pesquisa Lex ainda não a oferece. Obras de acesso aberto podem ser buscadas direto, com a skill pesquisar-jurisprudencia. A chamada pode demorar; não prometa tempo. Quando concluída, traz resposta_markdown, fontes e cobertura.
-
-Se o retorno trouxer `em_execucao` com `consulta_id`, a mesma pesquisa continua em andamento no serviço. Isso não é falha, conclusão nem ausência de resultados. Não crie chave nova nem inicie outra pesquisa: faça só a chamada que o aviso indica. Informe que o resultado está pendente. Após cerca de um minuto, chame consultar_tarefa_lex com esse consulta_id. Faça no máximo cinco consultas nesta rodada de acompanhamento, parando antes se receber o resultado ou um estado terminal. Se continuar pendente ao atingir esse teto, informe que a pesquisa segue em andamento e que o usuário pode pedir a retomada mais tarde, de novo com consultar_tarefa_lex e o mesmo consulta_id. Esse teto limita o acompanhamento na conversa e não cancela o job. Consultar não inicia outra pesquisa nem consome créditos do Lex.
-
-Preserve internamente a `chave_idempotencia` e todos os argumentos enviados, para poder retomar a mesma pesquisa nesta conversa. Preserve o `consulta_id` internamente, sem mostrá-lo ao usuário. Acompanhe a pesquisa regular só com `consultar_tarefa_lex` e esse `consulta_id`, nunca com `pesquisa_profunda_lex` nem com `cancelar_tarefa_lex`. Se receber `quota_esgotada`, pare as repetições e siga a orientação dos créditos acima. Sem mecanismo de acompanhamento disponível no host, informe a pendência; não prometa conclusão ou acompanhamento após o fim da conversa.
+- Preserve a pergunta, os fatos e os limites do usuário. Tribunal, período e espécie («só acórdãos», «também monocráticas») vão em restricoes. Número de processo vai inteiro em consulta, como o usuário o escreveu.
+- chave_idempotencia: 8 a 128 letras, dígitos, ponto, sublinhado, dois-pontos ou hífen. Uma chave nova por pesquisa nova. Guarde a chave e os argumentos para poder repetir a mesma chamada.
+- O Lex exclui doutrina. Se o usuário a pedir, preserve o pedido, informe a indisponibilidade devolvida e ofereça a busca direta de obras de acesso aberto (skill pesquisar-jurisprudencia).
+- Quando conclui, traz resposta_markdown, fontes e cobertura.
+- em_execucao com consulta_id: a mesma pesquisa continua no serviço. Não crie chave nova. Depois de cerca de um minuto, chame consultar_tarefa_lex com o consulta_id, no máximo cinco vezes por rodada. Se seguir pendente, diga isso e que o usuário pode pedir a retomada mais tarde.
+- Timeout ou perda da resposta: o resultado é desconhecido, não é falha. Repita a mesma chamada, com a mesma chave e os mesmos argumentos, no máximo cinco vezes por rodada. Nunca reutilize a chave com argumentos diferentes.
 
 ## Pesquisa profunda
 
-Use pesquisa_profunda_lex só quando o usuário pedir pesquisa profunda ou aceitar a sua oferta; ela é a mais longa e roda como tarefa. Os argumentos são os mesmos da regular. Ela devolve consulta_id, que é um ticket, não um resultado; avise o usuário de que a pesquisa foi iniciada e de que usa créditos do Lex. Acompanhe com consultar_tarefa_lex, apenas com o consulta_id recebido:
+pesquisa_profunda_lex recebe os mesmos argumentos e devolve um consulta_id, que é um recibo, não um resultado. Avise que a pesquisa começou e que usa créditos do Lex. Acompanhe com consultar_tarefa_lex:
 
-```json
-{"consulta_id": "<consulta_id recebido>"}
+```text
+consultar_tarefa_lex  {"consulta_id": "<consulta_id recebido>"}
 ```
 
-consultar_tarefa_lex aceita o consulta_id de pesquisa_profunda_lex ou do aviso em_execucao de pesquisa_juridica_lex; cancelar_tarefa_lex, só o da profunda. Não inicie de novo a mesma pesquisa profunda: com o consulta_id em mãos, só acompanhe. Os estados são na_fila, em_execucao, concluida, falhou, tempo_esgotado, cancelada e cancelamento_solicitado; na_fila e em_execucao são andamento, não falha, e o resultado só vem em concluida (campo resultado). Acompanhe a mesma tarefa até um estado terminal (concluida, falhou, tempo_esgotado ou cancelada). Se a conversa precisar seguir antes disso, diga que a pesquisa continua em andamento e retome depois pelo mesmo consulta_id: começar de novo gastaria créditos outra vez. Consulte com espaçamento razoável, sem laço rápido, e informe prazo_execucao. Não prometa acompanhamento depois do fim da conversa sem um mecanismo nativo confirmado. cancelar_tarefa_lex, com o mesmo consulta_id, solicita interrupção; cancelamento_solicitado ainda não confirma que a inferência parou, só cancelada confirma, e repetir o pedido é seguro. Não crie outra pesquisa para acompanhar uma tarefa.
+- na_fila e em_execucao são andamento. concluida traz o campo resultado; falhou, tempo_esgotado e cancelada encerram sem resultado.
+- Consulte com espaço entre as chamadas e informe prazo_execucao. Se a conversa seguir, retome depois pelo mesmo consulta_id: começar de novo gastaria créditos outra vez. Consultar não gasta.
+- cancelar_tarefa_lex vale só para a profunda e só quando o usuário pedir a interrupção. cancelamento_solicitado ainda não confirma; só cancelada confirma. Não prometa devolução de créditos.
+- O cancelamento exige confirmação do usuário pelo host. Por isso cancelar_tarefa_lex fica fora de allowed-tools: sua presença no catálogo não autoriza executá-lo automaticamente. Não contorne uma confirmação indisponível ou recusada.
+- Se o host confirmar uma inscrição em MCP Events para esta consulta, espere por ela; o evento consulta.finalizada diz o estado, não a resposta: chame consultar_tarefa_lex antes de apresentar fontes. Sem inscrição confirmada, acompanhe pela ferramenta. events/list e events/subscribe são métodos do host, não ferramentas.
 
-Quando a conexão oferecer MCP Events e o host confirmar uma inscrição para esta consulta, use essa confirmação para aguardar a conclusão pelo mecanismo nativo. Não invente ferramentas chamadas events/list ou events/subscribe: são métodos de protocolo geridos pelo host, não ferramentas Lex. O evento consulta.finalizada informa estado e identidade da tarefa, não o resultado jurídico; confira o mesmo consulta_id com consultar_tarefa_lex antes de apresentar fontes ou conclusões. Uma notificação repetida não autoriza iniciar outra pesquisa. Sem inscrição confirmada, mantenha o acompanhamento explícito pela ferramenta e informe essa limitação.
+## Conversas
 
-O cancelamento exige confirmação do usuário pelo host. Por isso cancelar_tarefa_lex fica fora de allowed-tools: sua presença no catálogo não autoriza executá-lo automaticamente. Não contorne uma confirmação indisponível ou recusada.
+- Para perguntas seguintes do mesmo assunto, reutilize o conversa_id recebido, com chave nova; omita-o num assunto novo. Nunca o mostre nem o peça ao usuário, nem o consulta_id.
+- A conversa fica disponível por sete dias desde a criação (conversa_expira_em ou expira_em). Ler e continuar não prolongam o prazo, e o fim do prazo não quer dizer que os dados foram apagados.
+- Para achar uma anterior, quando o usuário pedir: listar_conversas_lex. consulta procura só no começo do título, que vem da primeira pergunta. Siga proximo_cursor até null, mesmo depois de uma página vazia, antes de dizer que não há. Mostre título, data e número de perguntas.
+- consultar_conversa_lex traz as perguntas e respostas; continue com proximo_inicio até null. As fontes não vêm: para revê-las, abra a pesquisa em abrir_painel_iajus com o consulta_id daquela pergunta, em vez de pesquisar de novo.
+- O histórico é o das pesquisas Lex desta conta e deste país. Não inclui o Studio nem as conversas do seu assistente. Esta skill não apaga conversas.
 
-## Repetição, conversa e fundamentação
+## Apresentar a resposta
 
-Em resultado desconhecido após timeout ou perda de resposta, repita a mesma chamada com a mesma chave_idempotencia e todos os mesmos argumentos. Uma pesquisa nova exige chave nova. Nunca reutilize a chave com consulta, contexto, restrições ou conversa diferentes, e nunca remova filtro para fazer uma repetição passar. Na pesquisa regular, faça no máximo cinco dessas repetições por rodada; se uma delas trouxer `em_execucao`, siga com consultar_tarefa_lex como descrito acima. Se o teto for atingido após timeout ou perda de resposta, informe que o estado é desconhecido; não afirme que o job está em execução sem esse retorno do serviço. O usuário pode pedir a retomada mais tarde, com a mesma chave e os mesmos argumentos. Essa regra vale para timeout, não para recusa por limite (ver acima).
+- Use só fontes, links, cobertura e limites que o Lex devolveu, e dê no chat o resultado e o link das fontes. Fonte listada não quer dizer trecho lido: não apresente uma passagem como verificada sem o trecho.
+- Mantenha as espécies separadas: precedente qualificado, acórdão, decisão monocrática, conteúdo editorial e norma. Não chame de acórdão uma decisão monocrática nem some espécies diferentes. Sem a espécie na fonte, escreva «espécie não informada». Como citar cada uma: references/especies.md de pesquisar-jurisprudencia.
+- Relator, votos, placar, resultado, tese, data e órgão só valem de um trecho devolvido; sem ele, «não localizei esse dado no trecho da decisão». Com a pesquisa pendente ou desconhecida, não responda o mérito.
+- Para conferir as citações da resposta, siga verificar-citacoes, sem outra pesquisa Lex.
+- abrir_painel_iajus mostra uma pesquisa já feita, com o consulta_id. Com evidencias verdadeiro, confere até 20 fontes no acervo de agora e devolve o estado de cada uma (disponivel, versao_alterada, indisponivel ou nao_medida) e o uso (citada, consultada ou nao_medido). indisponivel e nao_medida não querem dizer ausência, e a conferência não confirma o mérito.
+- Use o ponto de entrada "Pergunte ao Agente" e a interface MCP Apps somente quando o host os oferecer. A chamada não comprova que o painel apareceu; se a interface falhar, apresente no chat o que já veio, sem nova pesquisa.
 
-### Histórico e continuidade
+## Créditos do Lex
 
-Use o conversa_id recebido para continuar uma conversa Lex: leitura e continuidade só ficam disponíveis por 168 horas (sete dias) desde a criação, conforme conversa_expira_em no resultado da pesquisa ou expira_em no histórico; leituras e novas mensagens não prolongam o prazo. Esse prazo de acesso não permite concluir que os dados foram apagados.
+- Os créditos são da conta e os mesmos em todos os assistentes ligados a ela. Os do dia renovam à meia-noite e os da semana, na segunda-feira à meia-noite (horário de Brasília). Fale só em créditos: nunca números de uso, limite, saldo ou preço.
+- limites (dia.quota_state e semana.quota_state) é o contador desta pesquisa, não o saldo: esgotado diz que não cabe outra até a renovação; ok não promete créditos.
+- **Depois de quota_esgotada, o pedido está encerrado**, mesmo com outra chave_idempotencia. Repita ao usuário a mensagem da recusa, sem acrescentar números nem datas, e ofereça as buscas diretas, que seguem o limite de buscas do plano.
 
-As ferramentas de histórico mostram somente o histórico de pesquisa MCP do Lex da conta autenticada e da jurisdição desta conexão. Não acessam as conversas nativas do seu assistente, nem o histórico do Studio. Use cada ferramenta de histórico apenas quando ela estiver listada nesta conexão; a presença nesta skill não confirma disponibilidade.
+## Avisos e erros
 
-Use listar_conversas_lex só quando o usuário pedir uma conversa ou pesquisa Lex anterior, e só se ela estiver listada; nunca a chame para começar uma pesquisa. O título vem da primeira consulta. A listagem exibe até 80 caracteres. O filtro consulta aceita até 120 caracteres e pesquisa os primeiros 120 caracteres do título, sem distinguir maiúsculas ou acentos; não pesquisa respostas. Cada chamada examina no máximo 20 conversas, da mais recente para a mais antiga. Para consultar páginas seguintes, mantenha a mesma consulta e passe o proximo_cursor recebido como cursor, inclusive depois de uma página vazia; só declare a busca completa quando proximo_cursor for null. Apresente títulos e, se útil, datas e quantidade de turnos como opções; mantenha conversa_id, consulta_id e ultima_consulta_id internos às chamadas.
+| Código | O que fazer |
+|---|---|
+| em_execucao | Acompanhe a mesma pesquisa; não inicie outra. |
+| quota_esgotada | Pare e siga «Créditos do Lex». |
+| acesso_negado, fonte_fora_do_plano, recusa_do_plano | Repita a mensagem do servidor e siga com as ferramentas diretas. Não tente por outra ferramenta Lex. |
+| limite_conversa | A conversa chegou ao fim. Ofereça começar outra. |
+| sem_resultado_no_acervo, lacuna_de_cobertura | Repita a mensagem. Não é falha nem prova de que a decisão ou a norma não exista. |
+| entrada_invalida, entrada_injecao | Reformule como a mensagem indicar. |
+| entrada_crise | Mostre a mensagem do servidor, sem alterar, antes de qualquer outra coisa. |
+| conflito | A chave já serve a outro pedido, ou a conversa está em uso. Espere, ou use chave nova só para pedido novo. |
+| cancelada | Interrompida, sem resultado. |
+| indisponivel, tempo_esgotado, execucao_falhou e outros | Não terminou. Diga a falha, nunca «não encontrado»; repita só se a mensagem disser que pode. |
 
-Depois da escolha, consulte consultar_conversa_lex com o conversa_id correspondente. A ferramenta pagina turnos completos: continue com proximo_inicio até null quando precisar ler todo o histórico. Os itens incluem a consulta, contexto, restrições e resposta, mas não as fontes do resultado original. Para recuperar a pesquisa original com fontes, use abrir_painel_iajus com o consulta_id daquele turno, somente se a ferramenta estiver listada; não repita a pesquisa para recuperar um resultado anterior.
-
-Para um novo turno na mesma conversa, envie o conversa_id, preserve o contexto e as restrições relevantes do usuário e use uma nova chave_idempotencia. Se o resultado ficar incerto, repita exatamente a mesma chamada com a mesma chave e os mesmos argumentos. Esta skill não cobre a exclusão de conversas.
-
-Número de processo citado pelo usuário vai inteiro em consulta, na forma escrita («REsp 1.604.048/RS», CNJ de 20 dígitos); não o complete nem invente a origem. Recusa de entrada: reformule como a mensagem indicar. Falha terminal confirmada pelo serviço: informe a falha, nunca «não encontrado». Timeout de transporte ou perda de resposta deixam o resultado desconhecido: siga a repetição idempotente acima, sem declarar que a pesquisa falhou.
-
-Dados de um julgamento (relator, redator, vencidos, votos, placar, resultado, tese, data, órgão julgador) só valem se vierem de um trecho que o Lex devolveu nesta conversa; sem ele, diga «não localizei esse dado no trecho da decisão». Enquanto a pesquisa estiver pendente ou o resultado for desconhecido, não responda o mérito nem inicie outra pesquisa por falta de resposta. Se a pesquisa concluída não trouxer o dado, diga que não o localizou e ofereça nova pesquisa. Se o usuário contestar, reconsulte pelo número completo e cite o trecho, sem se esquivar.
-
-Use somente fontes, cobertura, links e limitações presentes na resposta do Lex. Não converta uma busca sem fonte ou incompleta em confirmação jurídica. Uma referência ou link não comprova que seu texto foi lido nesta conversa: não apresente uma passagem como verificada sem o trecho correspondente. Se o pedido exigir conferir citações, siga verificar-citacoes com as rotas disponíveis, sem iniciar outra pesquisa Lex apenas para isso. abrir_painel_iajus é o painel opcional: se o usuário pedir para abrir o mini Studio e a ferramenta estiver listada, chame-a; para exibir uma pesquisa existente, envie apenas o consulta_id recebido. O painel não inicia pesquisa e não é uma chamada adicional para responder à pergunta.
-
-Use o ponto de entrada "Pergunte ao Agente" e a interface MCP Apps somente quando o host os oferecer. A presença da ferramenta não comprova que o painel renderizou; se a interface falhar ou não estiver disponível, apresente no chat o resultado e as fontes já obtidos, sem nova pesquisa. Rótulos de execução, progresso e mensagens da interface não comprovam conclusão nem inscrição em MCP Events.
-
-Se as ferramentas Lex não estiverem listadas, informe que a rota integrada do Lex não está disponível nesta conexão; não invente alias, nem replique a chamada com várias buscas de corpus.
+As buscas diretas têm avisos próprios: `codigo` `plan_quota_exhausted` diz que acabaram as buscas do plano, que não são os créditos do Lex; `codigo` `plan_court_not_included` ou `plan_legislation_not_included`, que a fonte está fora do plano e não foi pesquisada. Repita ao usuário a mensagem do servidor, não repita a mesma busca e não diga que a decisão ou a norma não existe. Planos: https://iajus.com.br/planos. O plano Gratuito tem limite semanal de buscas.

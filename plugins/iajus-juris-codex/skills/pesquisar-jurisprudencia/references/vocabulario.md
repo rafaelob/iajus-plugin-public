@@ -1,10 +1,23 @@
-# Vocabulário jurídico por operação
+# Achar o valor de um filtro
 
-Cada ferramenta abaixo faz uma operação de vocabulário, com campos planos, para descobrir o valor certo de um filtro antes de pesquisar_decisoes. Não pesquisam nem abrem decisões, não classificam texto novo nem mostram rótulos atribuídos a um documento.
+As ferramentas desta página têm campos planos. Elas não pesquisam nem abrem decisões, não classificam texto novo e não mostram o rótulo de um documento.
 
-- consultar_ontologia_ojbu (formato markdown ou json; ramo opcional): resolve sigla de ramo, tema transversal ou código TPU para ojbu_l1, ojbu_l2, ojbu_l3 ou tema_transversal da modalidade ontologia (references/ontologia-ojbu.md). Sem ramo devolve a ontologia inteira; quando já se sabe a área, informe ramo.
-- consultar_regras_classificacao (secao opcional: protocolo, desempate, temas, schema ou exemplos): explica como a classificação OJBU decide, para conferir ou justificar um rótulo; sem secao devolve todas.
-- consultar_tipo_documental (tipo; numero e ano opcionais, e ano exige numero): dá a família e sugestões de ramo de um tipo como LEI, SUM ou PEC. Tipo desconhecido volta com nota e família presumida: é presunção, não confirmação.
-- consultar_orgaos_julgadores (tribunal; trecho_nome e limite opcionais): lista turmas, câmaras e seções, das mais às menos frequentes, para preencher orgao_julgador em pesquisar_decisoes; padrão 50, máximo 200; trecho_nome estreita.
+| Para saber | Ferramenta | Campos |
+|---|---|---|
+| Código ou slug de um ramo, ou tema transversal | consultar_ontologia_ojbu | ramo (sigla, tema ou código TPU), formato (markdown ou json) |
+| Nome da turma, câmara ou seção | consultar_orgaos_julgadores | tribunal; trecho_nome e limite são opcionais |
+| Família de um tipo documental (LEI, SUM, PEC) | consultar_tipo_documental | tipo; numero e ano são opcionais, e ano exige numero |
+| Como a classificação decide um ramo | consultar_regras_classificacao | secao: protocolo, desempate, temas, schema ou exemplos |
 
-Leia notas, recusas e limites do retorno. Entrada recusada (entrada_invalida) traz sempre «Confira os campos e os limites da consulta.», sem nomear o campo: reconfira obrigatórios e faixas no schema (como ano sem numero) e repita; não corrija por palpite. Vazio diz só que o vocabulário não tem aquela chave neste recorte: confira grafia, sigla ou tribunal, não invente código nem órgão e não conclua que o assunto, tipo ou órgão não existe no corpus. A lista de órgãos até o limite não é o rol completo do tribunal.
+Exemplo: `{"ramo": "DCV", "formato": "json"}` em consultar_ontologia_ojbu. Sem ramo, a ontologia vem inteira; prefira informá-lo.
+
+## Usar o ramo na pesquisa
+
+O código vai em pesquisar_decisoes, modo ontologia, em filtros.ojbu_l1 (com ojbu_l2 e ojbu_l3, se houver), ou em filtros.tema_transversal. No modo hibrida, vai em filtros.ramo_l1. Um assunto amplo, sem ramo definido, pede hibrida, não um código presumido.
+
+## Ler o retorno
+
+- entrada_invalida é campo ausente ou fora da faixa, como ano sem numero: corrija e repita.
+- Resultado vazio diz só que o vocabulário não tem aquela chave: confira a grafia, a sigla ou o tribunal. Não invente código nem órgão, nem conclua que o assunto não existe no acervo.
+- Tipo desconhecido volta com nota e família presumida: é presunção.
+- A lista de órgãos vem dos mais aos menos frequentes e não é o rol completo do tribunal; use trecho_nome para estreitar.

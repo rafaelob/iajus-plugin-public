@@ -1,6 +1,6 @@
 ---
 name: verificar-citacoes
-description: Verifica uma a uma citações de decisões, precedentes e normas contra registros e fontes disponíveis. Use para checar existência, fidelidade e vigência; não use para pesquisar do zero.
+description: Confere, uma a uma, as citações de um texto pronto (decisões, súmulas, temas, leis e artigos) e dá um veredito com a fonte. Aponta número, espécie, tribunal, data, trecho ou estado errado. Use para «confira as citações desta peça», «esse julgado existe?» ou «a súmula ainda vale?». Para pesquisar um tema do zero, use pesquisar-jurisprudencia.
 allowed-tools: mcp__iajus__pesquisar_decisoes, mcp__plugin_iajus-juris_iajus__pesquisar_decisoes, mcp__iajus__pesquisar_precedentes, mcp__plugin_iajus-juris_iajus__pesquisar_precedentes, mcp__iajus__pesquisar_informativos, mcp__plugin_iajus-juris_iajus__pesquisar_informativos, mcp__iajus__ver_historico_juridico, mcp__plugin_iajus-juris_iajus__ver_historico_juridico, mcp__iajus__explorar_relacoes_juridicas, mcp__plugin_iajus-juris_iajus__explorar_relacoes_juridicas, mcp__iajus__pesquisar_normas, mcp__plugin_iajus-juris_iajus__pesquisar_normas, mcp__iajus__pesquisar_artigos, mcp__plugin_iajus-juris_iajus__pesquisar_artigos, mcp__iajus__localizar_norma_fonte_oficial, mcp__plugin_iajus-juris_iajus__localizar_norma_fonte_oficial, mcp__iajus__consultar_alteracoes_norma, mcp__plugin_iajus-juris_iajus__consultar_alteracoes_norma, mcp__iajus__ler_documento, mcp__plugin_iajus-juris_iajus__ler_documento, mcp__iajus__consultar_tramitacao_proposicao, mcp__plugin_iajus-juris_iajus__consultar_tramitacao_proposicao
 ---
 
@@ -8,52 +8,81 @@ allowed-tools: mcp__iajus__pesquisar_decisoes, mcp__plugin_iajus-juris_iajus__pe
 
 Se a conexão retornar 401 ou pedir autenticação, oriente a reconexão no host: no ChatGPT, reconectar a IAJUS pelas configurações da conexão; no Codex, executar `codex mcp login iajus` e reiniciar a sessão. Não peça tokens ou senhas no chat. Se uma ferramenta continuar ausente após autenticação, informe a indisponibilidade nesta conexão; não invente alias nem responda o mérito jurídico de memória.
 
-Confira cada citação separadamente contra ferramentas e schemas listados nesta conexão. Se a rota necessária não estiver disponível, informe a limitação em vez de presumir outro nome.
+Use só as ferramentas e os campos que a conexão listar: os schemas são fechados. Se a rota não estiver listada, diga que está indisponível e não presuma outro nome.
 
-| Citação | Rota quando listada |
+Uma verificação por citação. Chamada extra só para completar existência, espécie, trecho ou estado. Entregue os vereditos, um resumo e as correções; só reescreva o texto do usuário se ele pedir.
+
+## Achar o registro
+
+| Citação | Rota |
 |---|---|
-| Processo por número | `pesquisar_decisoes` com busca.modo cnj: CNJ de 20 dígitos ou número legado como citado («REsp 1.604.048/RS», «RE 1.003.433»); as formas aceitas estão em pesquisar-jurisprudencia. CNJ incompleto: filtros sequencial e ano (e segmento), sem inventar a origem. |
-| Súmula, tema ou outro precedente qualificado | `pesquisar_precedentes` por numero/tribunal; use `ver_historico_juridico` com id_documento devolvido quando a redação ou vigência exigir histórico. |
-| Acórdão citado por tese ou ementa | `pesquisar_decisoes` em modo hibrida, semantica ou textual, com os filtros pertinentes. |
-| Trecho que se atribui a uma decisão | `ler_documento` com leitura.modo texto_acordao e o unit_id devolvido pela busca (ver abaixo). |
-| Informativo STF/STJ citado | `pesquisar_informativos` com tribunal, consulta e, se citado, ano, numero_informativo ou processo. |
-| Norma ou dispositivo legal | `pesquisar_normas` por nome/número; `localizar_norma_fonte_oficial` para localização e `consultar_alteracoes_norma` para alterações federais; `pesquisar_artigos` para localizar um dispositivo; `ler_documento` para ler a norma ou dispositivo identificado; o modo busca_na_norma procura a frase dentro de uma norma federal. |
-| Projeto de lei ou PEC | `consultar_tramitacao_proposicao`, só Câmara dos Deputados; projeto não é norma vigente. |
-| Relação de citações | `explorar_relacoes_juridicas` somente depois de obter o identificador pelo resultado de busca. |
+| Processo por número | pesquisar_decisoes, modo cnj, com o número como citado («REsp 1.604.048/RS», CNJ de 20 dígitos). CNJ incompleto: filtros sequencial e ano, sem inventar a origem. Formas aceitas: references/numeros.md de pesquisar-jurisprudencia. |
+| Decisão citada só por tese ou ementa | pesquisar_decisoes, modo hibrida ou textual, com tribunal e datas do texto |
+| Decisão monocrática | pesquisar_decisoes, com filtros.tipo decisao_monocratica (em cnj, só se o schema o listar; senão, modo textual com o número em consulta) |
+| Súmula, tema, tese, IRDR, IAC, OJ | pesquisar_precedentes, por numero, tribunal e tipo; ver_historico_juridico quando a redação ou o estado mudou |
+| Informativo do STF, do STJ ou do TST, boletim do TCU | pesquisar_informativos, com tribunal e, se citado, ano, numero_informativo ou processo |
+| Norma ou artigo | pesquisar_normas ou localizar_norma_fonte_oficial para a identidade; ler_documento, modo texto_norma, dispositivo ou busca_na_norma, para o texto; pesquisar_artigos para achar o dispositivo; consultar_alteracoes_norma para as alterações federais |
+| Projeto de lei ou PEC | consultar_tramitacao_proposicao, só Câmara dos Deputados. Projeto não é norma vigente. |
+| «Conforme decidiu X, seguindo Y» | explorar_relacoes_juridicas, com os identificadores já achados |
 
-Confirme identidade e conteúdo pelo registro retornado. Preserve link oficial, órgão, número, data, redação e situação exatamente como aparecem. Declare CONFIRMADA somente quando a fonte sustentar a referência e a afirmação do texto. Declare DESATUALIZADA apenas com evidência de versão ou estado adverso. Use NÃO LOCALIZADA somente após uma busca concluída e medida; use NÃO VERIFICÁVEL quando houver erro, indisponibilidade, limite, retorno parcial ou falta de fonte/conteúdo suficiente.
+Mantenha o tribunal citado: o mesmo número em outro tribunal não confirma a citação. O ano dentro do número não é a data do julgamento. Linha que só cita o número (signals.numero_citado, ou aviso equivalente) não é a decisão citada.
 
-Separe identidade, fidelidade do trecho e atualidade: número ou link localizado não comprova a afirmação, e ler a ementa não confirma uma passagem de voto não lida. Confira o contexto e a parte de onde vem o trecho; não apresente argumento de parte ou voto vencido como fundamento adotado sem prova de que o foi.
+## Dar o veredito
 
-Um status ausente não confirma vigência; ausência de histórico não prova que não houve alteração. Um zero sem indicador de medição não prova inexistência. Erro, falha, timeout, retorno parcial e medição indisponível deixam a citação não verificável; só o zero medido, com a busca concluída, sustenta NÃO LOCALIZADA.
+| Veredito | Quando |
+|---|---|
+| CONFIRMADA | A fonte sustenta a identidade e o que o texto afirma. |
+| DIVERGENTE | O registro existe, e a espécie, um dado ou o conteúdo não é o que o texto diz. Mostre a diferença e a citação corrigida. |
+| DESATUALIZADA | Há prova de redação ou estado posterior adverso. |
+| NÃO LOCALIZADA | A busca foi concluída, com zero medido, no recorte certo. Ofereça link_pesquisa_geral, se vier. |
+| NÃO VERIFICÁVEL | Erro, timeout, indisponibilidade, limite, retorno parcial, fonte fora do plano ou texto não servido. |
 
-Reaja aos sinais da busca como em pesquisar-jurisprudencia: input_contract_refused, corrija a entrada; filtro_nao_suportado ou filtros_ignorados, preserve a restrição e informe que ela não foi aplicada. Só repita por modalidade ou fonte suportada com recorte equivalente; remover ou enfraquecer a restrição exige a escolha do usuário; parcial, use o que veio, mas só declare NÃO LOCALIZADA depois de uma busca concluída; completa com janela_limitada ou paginacao em busca_motivos, há mais para ver: continue pelo page_info.next_cursor devolvido; rate_limited, espere o retry_after_ms e repita uma vez; incompleta com falha_busca ou timeout, repita uma vez mais estreito e, persistindo, declare NÃO VERIFICÁVEL, nunca NÃO LOCALIZADA. Completa com zero resultados é NÃO LOCALIZADA neste recorte; ofereça link_pesquisa_geral quando vier. Uma linha que apenas cita o número (signals.numero_citado ou aviso equivalente) não é a decisão citada.
+- Confira quatro coisas à parte: identidade, espécie, trecho e estado. Achar o número não confirma a frase; ler a ementa não confirma um voto não lido; argumento de parte ou voto vencido não é o que o tribunal decidiu.
+- Relator, votos, placar, resultado, tese, data e órgão só valem de um trecho devolvido nesta conversa; sem ele, «não localizei esse dado no trecho da decisão».
+- Precedente: só `status_confirmado: true` confirma vigente, cancelado, superado ou revogado. Estado ausente não confirma vigência, e histórico vazio não prova que nada mudou.
+- Se o usuário contestar, consulte de novo pelo número completo e cite o trecho.
 
-Dados de julgamento (relator, redator, vencidos, votos, placar, resultado, tese, data, órgão) só valem se vierem de um trecho devolvido nesta conversa; sem ele, escreva «não localizei esse dado no trecho da decisão», nunca de memória. Mantenha o tribunal citado: se o número existir em outro tribunal, isso não confirma a citação. O ano dentro do número não é a data do julgamento. Se o usuário contestar o veredito, reconsulte pelo número completo e cite o trecho.
+## Conferir a espécie
 
-Faça uma verificação direcionada por citação. Chamadas adicionais só para completar existência, fidelidade ou vigência, ou esgotar alternativas pertinentes após vazio medido; preserve a referência e os filtros. Não repita consultas apenas para melhorar o fraseado do veredito. Entregue veredito por citação e resumo dos vereditos; sinalize os ajustes e só reescreva o texto quando solicitado.
+A espécie faz parte da citação. Compare a palavra do texto com o campo especie do registro, quando vier, ou com tipo. Se forem diferentes, mostre o erro mesmo que o resto confira.
 
-## Conferir o que a decisão diz
+| No texto | No registro | Veredito |
+|---|---|---|
+| acórdão, ou «a Turma decidiu» | decisão monocrática | DIVERGENTE: decidiu um só julgador. Corrija para «decisão monocrática», com o relator e sem o órgão colegiado. |
+| súmula vinculante ou tema de repercussão geral | súmula comum ou tema repetitivo de mesmo número | Não é o precedente citado: busque a espécie citada, por número e tribunal. Se o texto descreve o outro, DIVERGENTE, com a espécie, o número e o estado certos. |
+| decisão ou tese fixada | informativo ou boletim | DIVERGENTE: é nota editorial. Ache a decisão que ela resume e cite-a pela sua espécie. |
+| sentença ou decisão interlocutória | não servida pela busca | NÃO VERIFICÁVEL. |
+| qualquer uma | sem espécie | «Espécie não informada»; o resto da citação segue conferido. |
 
-Para conferir se uma decisão diz o que o texto atribui a ela, leia-a com ler_documento:
+Por assunto, sem filtros.tipo, a busca só traz acórdãos. Antes de dar uma decisão como NÃO LOCALIZADA, repita com decisao_monocratica. Como citar cada espécie: references/especies.md de pesquisar-jurisprudencia.
 
-```json
-{"leitura": {"modo": "texto_acordao", "unit_id": "<unit_id devolvido pela busca>", "parte": "inteiro_teor"}}
-```
+## Conferir o trecho
 
-A leitura é paginada em caracteres: continue com o next_offset e a mesma versao_texto até next_offset nulo, e recomece do zero se a resposta disser que o texto mudou. O campo conteudo diz o que veio; parte ementa devolve só a ementa.
-
-Para achar a frase citada num acórdão longo sem paginar tudo, leia dentro da decisão:
+Para saber se a decisão traz a frase, procure dentro dela:
 
 ```json
 {"leitura": {"modo": "texto_acordao", "unit_id": "<unit_id devolvido pela busca>", "consulta": "<frase citada>", "modo_leitura": "exato"}}
 ```
 
-consulta (até 500 caracteres, sem diferença de acento, caixa ou espaço, mas a pontuação conta) devolve trechos e escopo no lugar da página. Em exato, procure o trecho literal mais longo da citação sem marcas de omissão ((...), [...]) nem aspas: com elas o exato dá 0 e o servidor avisa que o inteiro teor não contém a frase, mesmo que a decisão a traga. modo_leitura, só com consulta: exato procura a frase literal e conta todas as ocorrências em total_ocorrencias; relevancia (o padrão) devolve os k trechos mais relevantes e não prova ausência. Também aceitos: secao (só no inteiro teor; valores e escopo dos aliases em pesquisar-jurisprudencia), janela e k, os dois só com consulta; os limites estão em pesquisar-jurisprudencia. CONFIRMADA exige o trecho devolvido. Só o modo exato sobre o inteiro teor completo sustenta que a decisão não traz a frase (total_ocorrencias 0 e o aviso de que o inteiro teor não contém a frase), e antes de concluir ausência a partir de um zero confirme com modo_leitura relevancia: se ele devolver o trecho, a frase consta. Uma busca com secao prova ausência só naquela seção (o aviso diz «na seção X»); para afirmar que a decisão não traz a frase, repita sem secao. Se a leitura parou antes do fim, busca_status veio parcial, veio só a ementa ou o inteiro teor não foi servido, a citação fica NÃO VERIFICÁVEL.
+- Procure o maior trecho literal, sem aspas e sem marcas de omissão ((...), [...]): com elas, exato dá 0 mesmo que a decisão traga a frase. A pontuação conta; acento, caixa e espaço, não.
+- CONFIRMADA exige o trecho devolvido, no contexto certo.
+- Para dizer que a frase não consta: exato no inteiro teor completo, com total_ocorrencias 0, sem secao, e depois modo_leitura relevancia, que também não a traz.
+- Leitura parada no meio, busca_status parcial, só a ementa ou inteiro teor não servido: NÃO VERIFICÁVEL.
+
+Páginas, seções e limites da leitura: references/leitura.md de pesquisar-jurisprudencia.
+
+## Reagir aos sinais
+
+- parcial, ou completa com janela_limitada ou paginacao: use o que veio e continue pelo page_info.next_cursor antes de concluir NÃO LOCALIZADA.
+- incompleta, com falha_busca ou timeout: repita uma vez, mais estreito; se persistir, NÃO VERIFICÁVEL.
+- rate_limited: espere o retry_after_ms e repita uma vez. input_contract_refused: corrija a entrada.
+- filtro_nao_suportado ou filtros_ignorados: o filtro não valeu. Diga isso e só troque de rota com recorte equivalente; remover a restrição depende do usuário.
 
 ## Planos e limites
 
 O plano Gratuito tem limite semanal de buscas; a pesquisa Lex usa os créditos do Lex da conta. Planos: https://iajus.com.br/planos.
 
-- Aviso `codigo` `plan_quota_exhausted`: acabaram as buscas do plano da conta neste período, que não são os créditos do Lex. Repita ao usuário a mensagem do servidor e não repita a mesma busca. As citações ainda não conferidas ficam NÃO VERIFICÁVEL.
-- Aviso `codigo` `plan_court_not_included` (ou `plan_legislation_not_included`, para legislação), ou um `notice` que liste órgãos excluídos: o plano da conta não alcança essas fontes, o que não envolve os créditos do Lex. Repita ao usuário a mensagem do servidor e não repita a mesma busca. A citação de um órgão fora do plano fica NÃO VERIFICÁVEL, nunca inexistente. Nomeie os órgãos excluídos que o retorno indicar e não apresente a conferência como cobertura deles.
+- Aviso `codigo` `plan_quota_exhausted`: acabaram as buscas do plano neste período, que não são os créditos do Lex.
+- Aviso `codigo` `plan_court_not_included` ou `plan_legislation_not_included`, ou um `notice` que liste órgãos excluídos: a fonte está fora do plano da conta, o que não envolve os créditos do Lex. Ela não foi pesquisada: nomeie o que o retorno excluir e nunca diga que a decisão ou a norma não existe.
+
+Nos dois casos, repita ao usuário a mensagem do servidor e não repita a mesma busca, nem por outra ferramenta ou outra chave. As citações que ficaram sem conferir são NÃO VERIFICÁVEL, nunca inexistentes. Acesso negado ou código desconhecido: repita a mensagem do servidor, sem deduzir o motivo, e pare.
