@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "IAJUS marketplace - Brazilian case law and legislation via hosted MCP.",
-    "version": "3.1.2",
+    "version": "3.1.3",
     "pluginRoot": "./plugins"
   },
   "plugins": [

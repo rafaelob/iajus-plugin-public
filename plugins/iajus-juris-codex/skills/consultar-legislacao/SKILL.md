@@ -59,7 +59,7 @@ Se o ente for ambíguo (União, estado ou município; servidor sem indicação d
 - pesquisar_normas, em busca.modo: numero, nome_ou_apelido, hibrida, semantica, textual (com frase_exata), expressao e ontologia. Cada modo tem os seus filtros: esfera e visao_normativa só existem em numero e nome_ou_apelido; incluir_historico, em hibrida, textual e expressao. Traz 20 por página (1 a 100); numero e nome_ou_apelido não têm cursor.
 - pesquisar_artigos acha dispositivos legais, não artigos acadêmicos: consulta opcional e filtros norma (como LEI_13709_2018), tipo_unidade, ojbu_l1 e visao_normativa. Traz até 200, sem cursor.
 - consultar_tipo_documental dá a família de um tipo normativo (como LEI) e sugestões de ramo.
-- Em hibrida e semantica, o texto da consulta segue a um provedor externo (OpenAI ou Google) só para gerar o vetor de busca.
+- Em hibrida e semantica, o texto da consulta passa por modelos de inteligência artificial e por provedores contratados pela IAJUS, para gerar o vetor de busca. Eles formam uma cadeia de confiança: cada um recebe só o necessário para prestar o serviço e tem o dever de proteger os dados. Quem são: seção 5 de https://iajus.com.br/privacidade.
 - Resultado que não é federal traz uf e municipio: confira o ente antes de citar.
 
 ## Ler a norma

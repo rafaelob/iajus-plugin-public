@@ -14,7 +14,7 @@ Montar a linha do tempo das decisões de um processo que o acervo tem.
 ## O que pedir
 
 1. pesquisar_decisoes, modo cnj, com o número como o usuário o escreveu.
-2. As decisões monocráticas, se as linhas recebidas não as trouxerem; despachos, só se o usuário pedir. O modo de pedir está em especies.md.
+2. As decisões monocráticas, se as linhas recebidas não as trouxerem. O modo de pedir está em especies.md.
 3. ler_documento, modo texto_acordao, para o resultado de cada ato que importar.
 4. explorar_relacoes_juridicas, se o usuário quiser o que a decisão cita ou quem a cita.
 
@@ -23,6 +23,6 @@ Montar a linha do tempo das decisões de um processo que o acervo tem.
 Uma linha por ato, em ordem de data: data, espécie, quem decidiu (o órgão no acórdão, o relator na decisão monocrática), resultado, se foi lido, e link. Ato sem data vai ao fim, com «sem data»; sem espécie, «espécie não informada».
 
 - Linha que só cita o número não é ato do processo. O mesmo número em outro tribunal é outro processo.
-- Diga quais espécies foram pesquisadas, que sentença e decisão interlocutória não são servidas e que isto não é o andamento do processo.
+- Diga quais espécies foram pesquisadas, que despacho, sentença e decisão interlocutória não são servidos e que isto não é o andamento do processo.
 
 Cite só o que foi devolvido, com identificador, link, data e estado. Erro, limite ou resultado parcial não prova ausência: diga a lacuna.
